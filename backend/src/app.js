@@ -46,11 +46,17 @@ app.use(hpp());
 app.use(xssSanitize);
 
 // ── CORS ───────────────────────────────────────────────────────────────────────
+const extraOrigins = (process.env.EXTRA_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
   process.env.CLIENT_URL  || 'https://the-asr-1m9a.vercel.app',
   process.env.ADMIN_URL   || 'http://localhost:5174',
+  ...extraOrigins,
   ...(process.env.NODE_ENV !== 'production'
-    ? ['http://localhost:3000', 'http://localhost:5174']
+    ? ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:5174']
     : []),
 ].filter(Boolean).map(o => o.replace(/\/$/, '')); // strip trailing slashes
 
