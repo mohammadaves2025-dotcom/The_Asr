@@ -56,7 +56,7 @@ export default function SupportPage() {
       <div className="bg-brand-navy py-16 md:py-24">
         <div className="container-site max-w-4xl text-center">
           {/* "Support Independent Journalism" → white */}
-          <p className="text-[10px] font-black uppercase tracking-[4px] text-white mb-4">Support Independent Journalism</p>
+          <p className="text-[11px] font-black uppercase tracking-[4px] text-white mb-4">Support Independent Journalism</p>
           {/* h1 split into two lines, yellow */}
           <h1 className="text-4xl md:text-6xl font-serif font-bold text-brand-yellow mb-6 leading-tight">
             The Orbis Journal is<br />reader-funded entirely.
@@ -114,7 +114,7 @@ export default function SupportPage() {
 
             {/* UPI QR + VPA */}
             <div className="border border-gray-200 p-5 bg-surface-secondary rounded-xl">
-              <p className="text-[10px] font-black uppercase tracking-[2px] text-ink-muted mb-4 text-center">
+              <p className="text-[11px] font-black uppercase tracking-[2px] text-ink-muted mb-4 text-center">
                 Scan to pay · {displayAmount}
               </p>
 
@@ -122,7 +122,7 @@ export default function SupportPage() {
 
               <div className="mt-4 flex items-center justify-between gap-3 border border-gray-200 bg-white px-4 py-3 rounded-lg">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-[2px] text-ink-muted mb-0.5">UPI ID</p>
+                  <p className="text-[11px] font-black uppercase tracking-[2px] text-ink-muted mb-0.5">UPI ID</p>
                   <p className="font-mono text-sm font-bold text-ink">{UPI_VPA}</p>
                 </div>
                 <button
@@ -136,7 +136,7 @@ export default function SupportPage() {
                 </button>
               </div>
 
-              <p className="text-[10px] text-ink-muted font-sans text-center mt-3 leading-relaxed">
+              <p className="text-[11px] text-ink-muted font-sans text-center mt-3 leading-relaxed">
                 Works with GPay, PhonePe, Paytm, BHIM, and all UPI-enabled apps.
                 Overseas readers: use the QR in your bank's international transfer app.
               </p>
@@ -161,7 +161,7 @@ export default function SupportPage() {
             </div>
 
             <div className="mt-8 p-6 bg-brand-navy text-white rounded-2xl">
-              <p className="text-[10px] font-bold uppercase tracking-[3px] text-brand-yellow mb-3">Where your money goes</p>
+              <p className="text-[11px] font-bold uppercase tracking-[3px] text-brand-yellow mb-3">Where your money goes</p>
               {[
                 { label: 'Field reporting & travel', pct: 40 },
                 { label: 'Journalist salaries', pct: 35 },
@@ -181,7 +181,7 @@ export default function SupportPage() {
             </div>
 
             <div className="mt-5 p-4 border border-gray-200 rounded-xl">
-              <p className="text-[10px] font-black uppercase tracking-[2px] text-ink-muted mb-1">Transparency</p>
+              <p className="text-[11px] font-black uppercase tracking-[2px] text-ink-muted mb-1">Transparency</p>
               <p className="text-[13px] text-ink-secondary font-sans leading-relaxed">
                 We publish a full breakdown of our revenue and expenses annually.{' '}
                 <Link to="/funding" className="text-brand-red hover:underline">Read our funding disclosure →</Link>

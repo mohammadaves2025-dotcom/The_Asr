@@ -11,13 +11,13 @@
 // (see backend/src/controllers/articleController.js), so this page calls
 // that filter rather than going through a Category lookup.
 
-import { useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import ArticleCard from '../components/article/ArticleCard';
 import Pagination from '../components/common/Pagination';
 import { articlesService } from '../services/articles';
+import { useSeoMeta } from '../hooks/useSeoMeta';
 import type { Article } from '../types';
 
 // ── Labels & descriptions — matches backend CONTENT_TYPES enum exactly ────────
@@ -32,7 +32,7 @@ const FORMAT_META: Record<string, { label: string; description: string }> = {
   'photo-essay':       { label: 'Through the Lens',  description: 'Stories told through photography.' },
   'explainer':         { label: 'Explainer',         description: 'Breaking down complex issues, simply.' },
   'interview':         { label: 'Interview',         description: 'Conversations with people who matter.' },
-  'community-voices':  { label: 'Community Voice',   description: 'First-person testimonials from affected people.' },
+  'community-voice':   { label: 'Community Voice',   description: 'First-person testimonials from affected people.' },
 };
 
 interface FormatPageProps {
@@ -54,20 +54,15 @@ export default function FormatPage({ fixedType }: FormatPageProps) {
 function FormatPageInner({ type }: { type?: string }) {
   const meta = type ? FORMAT_META[type] : undefined;
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+  const parsedPage = parseInt(searchParams.get('page') ?? '1', 10);
+  const page = Number.isNaN(parsedPage) ? 1 : Math.max(1, parsedPage);
 
   const setPage = (n: number) => {
     setSearchParams(n === 1 ? {} : { page: String(n) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Reset to page 1 when type changes
-  useEffect(() => {
-    setSearchParams({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type]);
-
-  const { data: articlesData, isLoading } = useQuery({
+  const { data: articlesData, isLoading, isError } = useQuery({
     queryKey: ['articles', 'format', type, page],
     queryFn: () =>
       articlesService.getAll({
@@ -91,6 +86,11 @@ function FormatPageInner({ type }: { type?: string }) {
 
   const displayLabel = meta?.label ?? (type ? type.replace(/-/g, ' ') : 'Format');
 
+  useSeoMeta({
+    title:       `${displayLabel} — The Orbis Journal`,
+    description: meta?.description ?? `Latest ${displayLabel} stories from The Orbis Journal.`,
+  });
+
   return (
     <div className="bg-paper min-h-screen">
 
@@ -99,33 +99,28 @@ function FormatPageInner({ type }: { type?: string }) {
         <div className="container-site py-8 md:py-10">
 
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 mb-4 text-[10px] font-sans text-white/40">
-            <Link to="/" className="hover:text-white transition-colors">
+          <nav className="flex items-center gap-1.5 mb-3 text-xs font-sans text-white/70" aria-label="Breadcrumb">
+            <Link to="/" className="hover:text-brand-yellow transition-colors">
               Home
             </Link>
-            <ChevronRight size={10} />
-            <span className="text-white/70 capitalize">{displayLabel}</span>
+            <ChevronRight size={12} className="text-white/50" aria-hidden="true" />
+            <span className="text-white capitalize">{displayLabel}</span>
           </nav>
 
-          {meta?.description && (
-            <p className="text-[9px] font-black uppercase tracking-[3px] text-white/30 mb-1 font-sans">
-              Format
-            </p>
-          )}
-
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-white mb-2">
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-white mb-2 capitalize tracking-[-0.02em]">
             {displayLabel}
           </h1>
 
           {meta?.description && (
-            <p className="text-white/50 text-[13px] font-sans max-w-xl leading-relaxed">
+            <p className="text-white/80 text-sm font-sans max-w-[65ch] leading-relaxed">
               {meta.description}
             </p>
           )}
 
           {total > 0 && (
-            <p className="text-white/25 text-[11px] font-sans mt-3">
+            <p className="text-white/65 text-xs font-sans mt-3 tabular-nums">
               {total} article{total !== 1 ? 's' : ''}
+              {totalPages > 1 && ` · Page ${page} of ${totalPages}`}
             </p>
           )}
         </div>
@@ -136,32 +131,52 @@ function FormatPageInner({ type }: { type?: string }) {
 
         {/* Loading skeleton */}
         {isLoading && (
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-64 shimmer" />
+              <div key={i} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="aspect-video shimmer" />
+                <div className="p-4 space-y-2.5">
+                  <div className="h-3 w-20 shimmer rounded" />
+                  <div className="h-5 w-full shimmer rounded" />
+                  <div className="h-5 w-3/4 shimmer rounded" />
+                </div>
+              </div>
             ))}
           </div>
         )}
 
+        {/* Error state */}
+        {!isLoading && isError && (
+          <div className="text-center py-20">
+            <p className="text-ink font-serif font-bold text-xl mb-2">Couldn’t load stories right now</p>
+            <p className="text-ink-muted font-sans text-sm mb-5">
+              Please check your connection and refresh the page to try again.
+            </p>
+            <Link to="/" className="btn-primary rounded-lg">
+              Back to Home
+            </Link>
+          </div>
+        )}
+
         {/* Empty state */}
-        {!isLoading && articles.length === 0 && (
+        {!isLoading && !isError && articles.length === 0 && (
           <div className="text-center py-20">
             <p className="text-ink-muted font-sans mb-4">
               No articles found in this format yet.
             </p>
-            <Link to="/" className="btn-primary">
-              ← Back to Home
+            <Link to="/" className="btn-primary rounded-lg">
+              Back to Home
             </Link>
           </div>
         )}
 
         {/* Content */}
-        {!isLoading && articles.length > 0 && (
+        {!isLoading && !isError && articles.length > 0 && (
           <>
-            {/* Hero — only on page 1 */}
+            {/* Compact horizontal lead story */}
             {hero && (
-              <div className="mb-8 pb-8 border-b-2 border-ink">
-                <ArticleCard article={hero} variant="featured-side" />
+              <div className="mb-8 pb-8 border-b border-gray-200">
+                <ArticleCard article={hero} variant="lead-split" />
               </div>
             )}
 

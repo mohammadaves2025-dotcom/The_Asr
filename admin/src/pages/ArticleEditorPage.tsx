@@ -712,23 +712,67 @@ export default function ArticleEditorPage() {
           ) : (
             <div className="max-w-3xl mx-auto px-5 py-6 space-y-4">
 
-              {/* ── Breaking/Featured quick-flags ── */}
-              <div className="flex gap-2">
-                {[
-                  { key: 'isBreaking', label: '🔴 Breaking', color: 'bg-red-50 border-red-200 text-red-700' },
-                  { key: 'isFeatured', label: '⭐ Featured', color: 'bg-amber-50 border-amber-200 text-amber-700' },
-                  { key: 'isVerified', label: '✅ Verified', color: 'bg-green-50 border-green-200 text-green-700' },
-                ].map(flag => (
-                  <button
-                    key={flag.key}
-                    type="button"
-                    onClick={() => set(flag.key as keyof FormState, !(form as any)[flag.key])}
-                    className={`text-[11px] font-semibold font-sans px-3 py-1 rounded-full border transition-all
-                      ${(form as any)[flag.key] ? flag.color : 'bg-white border-gray-200 text-ink-muted hover:border-gray-300'}`}
-                  >
-                    {flag.label}
-                  </button>
-                ))}
+              {/* ── Quick-flags (conflict-free, icon-based) ── */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={form.status !== 'published' && !form.isBreaking}
+                  onClick={() => set('isBreaking', !form.isBreaking)}
+                  title={form.status !== 'published' ? 'Publish this article first to mark as Breaking' : 'Show in breaking news ticker'}
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold font-sans px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                    form.isBreaking
+                      ? 'bg-red-50 border-red-200 text-red-700'
+                      : 'bg-white border-gray-200 text-ink-muted hover:border-gray-300'
+                  }`}
+                >
+                  <Zap size={12} /> Breaking
+                </button>
+                <button
+                  type="button"
+                  disabled={form.status !== 'published' && !form.isFeatured}
+                  onClick={async () => {
+                    const turningOn = !form.isFeatured;
+                    if (form.status !== 'published' && turningOn) {
+                      toast.error('Publish this article first to set as Hero.');
+                      return;
+                    }
+                    if (currentArticleId) {
+                      try {
+                        await articlesAdmin.setHero(turningOn ? currentArticleId : 'none');
+                        set('isFeatured', turningOn);
+                        toast.success(turningOn ? 'This story is now the homepage Hero' : 'Hero slot cleared');
+                      } catch (err: any) {
+                        toast.error(err.response?.data?.message ?? 'Failed to update hero');
+                      }
+                    } else {
+                      set('isFeatured', turningOn);
+                    }
+                  }}
+                  title={form.status !== 'published' ? 'Publish this article first to set as Hero' : 'Sole lead story on homepage'}
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold font-sans px-3 py-1.5 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                    form.isFeatured
+                      ? 'bg-amber-50 border-amber-200 text-amber-700'
+                      : 'bg-white border-gray-200 text-ink-muted hover:border-gray-300'
+                  }`}
+                >
+                  <Star size={12} fill={form.isFeatured ? 'currentColor' : 'none'} /> Hero
+                </button>
+                <button
+                  type="button"
+                  onClick={() => set('isVerified', !form.isVerified)}
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold font-sans px-3 py-1.5 rounded-full border transition-colors ${
+                    form.isVerified
+                      ? 'bg-green-50 border-green-200 text-green-700'
+                      : 'bg-white border-gray-200 text-ink-muted hover:border-gray-300'
+                  }`}
+                >
+                  <CheckCircle size={12} /> Verified
+                </button>
+                {form.status !== 'published' && (
+                  <span className="text-[11px] text-ink-muted font-sans ml-1">
+                    Hero &amp; Breaking unlock after publishing
+                  </span>
+                )}
               </div>
 
               {/* ── Headline card ── */}
@@ -861,7 +905,7 @@ export default function ArticleEditorPage() {
 
         {/* ── Settings Sidebar ── */}
         {showSettings && (
-          <div className="w-72 flex-shrink-0 border-l border-gray-200 bg-white overflow-y-auto">
+          <div className="w-full lg:w-72 flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200 bg-white overflow-y-auto">
             <div className="p-4 space-y-5">
 
               {/* Publish */}
@@ -870,7 +914,20 @@ export default function ArticleEditorPage() {
                 <div className="space-y-2.5">
                   <div>
                     <label className="admin-label">Status</label>
-                    <select value={form.status} onChange={e => set('status', e.target.value as any)} className="admin-select">
+                    <select
+                      value={form.status}
+                      onChange={e => {
+                        const next = e.target.value as any;
+                        set('status', next);
+                        // Prevent invalid state: unpublished articles can't hold Hero/Breaking
+                        if (next !== 'published' && (form.isFeatured || form.isBreaking)) {
+                          set('isFeatured', false);
+                          set('isBreaking', false);
+                          toast('Hero / Breaking flags cleared (requires Published status)');
+                        }
+                      }}
+                      className="admin-select"
+                    >
                       {STATUSES.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                     </select>
                   </div>
@@ -973,33 +1030,39 @@ export default function ArticleEditorPage() {
               {/* Flags */}
               <div>
                 <SectionLabel title="Flags & Badges" />
+                {form.status !== 'published' && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3 font-sans leading-relaxed">
+                    Publish this article first to assign <strong>Hero</strong> or <strong>Breaking</strong> placement.
+                  </p>
+                )}
                 <div className="space-y-3">
-                  <Toggle label="Featured Article" desc="Show in hero slots" checked={!!form.isFeatured} onChange={async () => {
-                    const turningOn = !form.isFeatured;
-                    if (turningOn && currentArticleId) {
-                      // Call setHero — clears isFeatured on all other articles first
-                      try {
-                        await articlesAdmin.setHero(currentArticleId);
-                        set('isFeatured', true);
-                        toast.success('Hero article updated');
-                      } catch {
-                        toast.error('Failed to set hero');
+                  <div className={form.status !== 'published' ? 'opacity-50 pointer-events-none' : ''}>
+                    <Toggle label="Hero Article (Featured)" desc="Sole lead story on homepage" checked={!!form.isFeatured} onChange={async () => {
+                      const turningOn = !form.isFeatured;
+                      if (turningOn && currentArticleId) {
+                        try {
+                          await articlesAdmin.setHero(currentArticleId);
+                          set('isFeatured', true);
+                          toast.success('This story is now the homepage Hero');
+                        } catch (err: any) {
+                          toast.error(err.response?.data?.message ?? 'Failed to set hero');
+                        }
+                      } else if (!turningOn && currentArticleId) {
+                        try {
+                          await articlesAdmin.setHero('none');
+                          set('isFeatured', false);
+                          toast.success('Hero slot cleared');
+                        } catch (err: any) {
+                          toast.error(err.response?.data?.message ?? 'Failed to clear hero');
+                        }
+                      } else {
+                        set('isFeatured', turningOn);
                       }
-                    } else if (!turningOn && currentArticleId) {
-                      // Clear hero
-                      try {
-                        await articlesAdmin.setHero('none');
-                        set('isFeatured', false);
-                        toast.success('Hero cleared');
-                      } catch {
-                        toast.error('Failed to clear hero');
-                      }
-                    } else {
-                      // Article not saved yet — just toggle locally
-                      set('isFeatured', turningOn);
-                    }
-                  }} />
-                  <Toggle label="Breaking News" desc="Show in breaking ticker" checked={!!form.isBreaking} onChange={() => set('isBreaking', !form.isBreaking)} />
+                    }} />
+                  </div>
+                  <div className={form.status !== 'published' ? 'opacity-50 pointer-events-none' : ''}>
+                    <Toggle label="Breaking News" desc="Show in breaking ticker" checked={!!form.isBreaking} onChange={() => set('isBreaking', !form.isBreaking)} />
+                  </div>
 
                   <Toggle label="Fact-Checked / Verified" desc="Show verified badge" checked={!!form.isVerified} onChange={() => set('isVerified', !form.isVerified)} />
                   <Toggle label="Premium / Subscribers Only" checked={!!form.isPremium} onChange={() => set('isPremium', !form.isPremium)} />

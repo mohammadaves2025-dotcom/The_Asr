@@ -61,17 +61,21 @@ const NAV_SECTIONS = [
       { label: 'Through the Lens',   href: '/format/photo-essay' },
       { label: 'Explainer',          href: '/format/explainer' },
       { label: 'Interview',          href: '/format/interview' },
-      { label: 'Community Voice',    href: '/format/community-voices' },
+      { label: 'Community Voice',    href: '/format/community-voice' },
     ],
   },
   {
     title: 'About',
     links: [
-      { label: 'About Us',      href: '/about' },
-      { label: 'Contact Us',    href: '/contact' },
-      { label: 'Write For Us',  href: '/submissions' },
-      { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Terms of Use',  href: '/terms' },
+      { label: 'About Us',          href: '/about' },
+      { label: 'Editorial Policy',  href: '/editorial-policy' },
+      { label: 'Corrections',       href: '/corrections' },
+      { label: 'Funding',           href: '/funding' },
+      { label: 'Write For Us',      href: '/submissions' },
+      { label: 'Grievance',         href: '/grievance' },
+      { label: 'Contact Us',        href: '/contact' },
+      { label: 'Privacy Policy',    href: '/privacy' },
+      { label: 'Terms of Use',      href: '/terms' },
     ],
   },
 ];
@@ -86,22 +90,24 @@ export default function Footer() {
   const categories = data?.data?.data?.categories ?? [];
 
   return (
-    <footer className="bg-brand-navy text-white mt-16 md:mt-24">
+    <footer className="bg-brand-navy text-white mt-16 md:mt-24 border-t-4 border-brand-yellow">
 
       {/* ── Support CTA strip ── */}
-      <div className="bg-brand-red/10 border-b border-white/5">
-        <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="border-b border-white/10">
+        <div className="container-site py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div>
-            <p className="font-serif font-bold text-white text-base">
-              The Orbis Journal is 100% dependent on reader support.
+            <p className="font-serif font-bold text-white text-xl leading-snug tracking-[-0.01em]">
+              Independent journalism stays free because of readers like you.
             </p>
-            
+            <p className="text-white/70 text-sm font-sans mt-1">
+              Support fearless reporting on human rights, minorities, and justice.
+            </p>
           </div>
           <Link
             to="/support"
-            className="flex items-center gap-2 bg-brand-yellow text-brand-navy font-black text-[10px] uppercase tracking-[2px] px-6 py-3 rounded-lg hover:bg-yellow-400 transition-colors font-sans flex-shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-brand-yellow text-brand-navy font-bold text-xs uppercase tracking-[1.2px] px-6 py-3 rounded-lg hover:bg-yellow-300 transition-colors font-sans flex-shrink-0"
           >
-            Support The Orbis Journal <ArrowRight size={12} />
+            Support Us <ArrowRight size={14} />
           </Link>
         </div>
       </div>
@@ -117,7 +123,7 @@ export default function Footer() {
                 The Orbis Journal
               </span>
             </Link>
-            <p className="text-white/30 text-[11px] font-sans leading-relaxed mb-5">
+            <p className="text-white/75 text-xs font-sans leading-relaxed mb-5">
               Independent journalism on human rights, minorities, and social justice in India and beyond.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -128,7 +134,8 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={s.label}
-                  className="w-8 h-8 flex items-center justify-center border border-white/15 text-white/50 hover:text-white hover:border-white/50 rounded-md transition-all"
+                  aria-label={s.label}
+                  className="w-8 h-8 flex items-center justify-center border border-white/25 text-white/75 hover:text-brand-yellow hover:border-brand-yellow rounded-md transition-colors"
                 >
                   {icons[s.key]}
                 </a>
@@ -138,15 +145,15 @@ export default function Footer() {
 
           {/* Sections — dynamic from backend */}
           <div>
-            <p className="text-[9px] font-black uppercase tracking-[3px] text-white/25 mb-4 font-sans">
+            <p className="text-[11px] font-bold uppercase tracking-[2px] text-white/60 mb-4 font-sans">
               Sections
             </p>
             <ul className="space-y-2.5">
-              {categories.slice(0, 8).map((cat: any) => (
+              {categories.slice(0, 9).map((cat: any) => (
                 <li key={cat._id}>
                   <Link
                     to={`/category/${cat.slug}`}
-                    className="text-white/50 hover:text-white transition-colors text-[12px] font-sans"
+                    className="text-white/80 hover:text-brand-yellow transition-colors text-[13px] font-sans"
                   >
                     {cat.name}
                   </Link>
@@ -158,7 +165,7 @@ export default function Footer() {
           {/* Formats + About — static */}
           {NAV_SECTIONS.map((section) => (
             <div key={section.title}>
-              <p className="text-[9px] font-black uppercase tracking-[3px] text-white/25 mb-4 font-sans">
+              <p className="text-[11px] font-bold uppercase tracking-[2px] text-white/60 mb-4 font-sans">
                 {section.title}
               </p>
               <ul className="space-y-2.5">
@@ -166,7 +173,7 @@ export default function Footer() {
                   <li key={link.href}>
                     <Link
                       to={link.href}
-                      className="text-white/50 hover:text-white transition-colors text-[12px] font-sans"
+                      className="text-white/80 hover:text-brand-yellow transition-colors text-[13px] font-sans"
                     >
                       {link.label}
                     </Link>
@@ -180,7 +187,7 @@ export default function Footer() {
 
       {/* ── Bottom bar ── */}
       <div className="container-site py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p className="text-white/25 text-[10px] font-sans">
+        <p className="text-white/65 text-xs font-sans">
           © {new Date().getFullYear()} The Orbis Journal. All rights reserved.
         </p>
         <div className="flex items-center gap-4">
@@ -192,7 +199,7 @@ export default function Footer() {
             <Link
               key={l.href}
               to={l.href}
-              className="text-white/25 hover:text-white/60 text-[10px] font-sans transition-colors"
+              className="text-white/65 hover:text-brand-yellow text-xs font-sans transition-colors"
             >
               {l.label}
             </Link>

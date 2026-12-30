@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { formatDate, resolveAuthorName } from '../../utils/helpers';
@@ -23,7 +24,7 @@ function ContentLabel({ type }: { type?: string }) {
   if (!type) return null;
   const m = CONTENT_TYPE_MAP[type] ?? { label: type, color: 'bg-gray-100 text-ink-muted' };
   return (
-    <span className={`inline-block text-[9px] font-black uppercase tracking-[1.5px] px-2 py-0.5 ${m.color}`}>
+    <span className={`inline-block text-[11px] font-bold uppercase tracking-[1px] px-2 py-0.5 rounded ${m.color}`}>
       {m.label}
     </span>
   );
@@ -35,7 +36,7 @@ function CategoryLabel({ name, slug }: { name?: string; slug?: string }) {
     <Link
       to={`/category/${slug}`}
       onClick={e => e.stopPropagation()}
-      className="text-[9px] font-black uppercase tracking-[2px] text-brand-red hover:text-brand-red-dark transition-colors"
+      className="text-[11px] font-bold uppercase tracking-[1.5px] text-brand-red hover:text-brand-red-dark transition-colors"
     >
       {name}
     </Link>
@@ -103,11 +104,12 @@ function AuthorName({
 
 interface Props {
   article: Article;
-  variant?: 'default' | 'compact' | 'horizontal' | 'featured-side' | 'hero' | 'text-only';
+  variant?: 'default' | 'compact' | 'horizontal' | 'featured-side' | 'hero' | 'text-only' | 'lead-split';
 }
 
 export default function ArticleCard({ article, variant = 'default' }: Props) {
-  const imageUrl  = article.featuredImage?.url ?? '';
+  const [imgError, setImgError] = useState(false);
+  const imageUrl  = !imgError ? (article.featuredImage?.url ?? '') : '';
   const imageAlt  = article.featuredImage?.alt ?? article.title;
   const publishDate = article.publishedAt ?? article.createdAt;
   const authorName = article.isGuestAuthor && article.guestAuthorName
@@ -117,49 +119,56 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
   const authorRole = article.author?.role;
   const isGuest = article.isGuestAuthor;
 
-  // ── Text-only (sidebar list) ───────────────────────────────────────────────
+  // ── Text-only (Just In sidebar list) ───────────────────────────────────────
   if (variant === 'text-only') {
     return (
-      <div className="py-3.5 border-b border-gray-100 last:border-0 group">
-        <CategoryLabel name={article.category?.name} slug={article.category?.slug} />
-        <div className="flex gap-3 items-start mt-1.5">
-          {/* Thumbnail — LEFT, aligned with title */}
-          <Link to={`/article/${article.slug}`} className="flex-shrink-0 mt-3">
-            {article.featuredImage?.url ? (
-              <div className="w-24 aspect-video rounded-lg overflow-hidden bg-gray-100">
+      <article className="py-3.5 border-b border-gray-200/80 last:border-0 group">
+        <div className="flex gap-3.5 items-start">
+          {/* Thumbnail — LEFT, clean 16:10 with graceful fallback */}
+          <Link to={`/article/${article.slug}`} className="flex-shrink-0 mt-0.5">
+            {imageUrl ? (
+              <div className="w-[88px] aspect-[16/10] rounded-lg overflow-hidden bg-surface-tertiary">
                 <img
-                  src={article.featuredImage.url}
-                  alt={article.featuredImage.alt || article.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  src={imageUrl}
+                  alt={imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
             ) : (
-              <div className="w-24 aspect-video rounded-lg bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center">
-                <span className="text-brand-yellow font-serif font-black text-xl">
-                  {article.title?.[0] ?? '?'}
+              <div className="w-[88px] aspect-[16/10] rounded-lg bg-brand-navy flex items-center justify-center">
+                <span className="text-brand-yellow font-serif font-bold text-lg leading-none">
+                  {article.title?.[0] ?? 'O'}
                 </span>
               </div>
             )}
           </Link>
-          {/* Title + byline — RIGHT */}
+          {/* Category + Title + byline — RIGHT */}
           <div className="flex-1 min-w-0">
+            <div className="mb-1">
+              <CategoryLabel name={article.category?.name} slug={article.category?.slug} />
+            </div>
             <Link
               to={`/article/${article.slug}`}
-              className="block font-serif font-semibold text-[15px] leading-snug text-ink group-hover:text-brand-navy transition-colors line-clamp-3"
+              className="block font-serif font-bold text-[15px] leading-[1.3] text-ink group-hover:text-brand-navy transition-colors line-clamp-3"
             >
               {article.title}
             </Link>
-            <p className="text-[11px] text-ink-muted mt-1.5 font-sans">
+            <p className="text-[12px] text-ink-muted mt-1.5 font-sans flex items-center gap-1 flex-wrap">
               <AuthorName
                 authorName={authorName}
                 authorId={authorId}
                 isGuest={isGuest}
                 authorRole={authorRole}
-              /> · {formatDate(publishDate)}
+              />
+              <span aria-hidden="true">·</span>
+              <span>{formatDate(publishDate)}</span>
             </p>
           </div>
         </div>
-      </div>
+      </article>
     );
   }
 
@@ -203,7 +212,9 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
             <div className="w-20 h-20 overflow-hidden bg-gray-100 rounded-lg">
               <img
                 src={imageUrl} alt={imageAlt}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
             </div>
           </Link>
@@ -235,19 +246,21 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
   // ── Featured Side ─────────────────────────────────────────────────────────
   if (variant === 'featured-side') {
     return (
-      <div className="group block overflow-hidden bg-white border border-gray-200 rounded-xl hover:shadow-card-hover transition-all duration-300">
+      <div className="group block overflow-hidden bg-white border border-gray-200 rounded-xl hover:shadow-card-hover transition-shadow duration-200">
         <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
           {imageUrl && (
             <img
               src={imageUrl} alt={imageAlt}
-              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-5">
             <div className="flex items-center gap-2 mb-2.5">
               {article.isBreaking && (
-                <span className="text-[9px] font-black tracking-[2px] uppercase px-2 py-0.5 bg-brand-red text-white">
+                <span className="text-[11px] font-bold tracking-[1.5px] uppercase px-2 py-0.5 rounded bg-brand-red text-white">
                   Breaking
                 </span>
               )}
@@ -274,7 +287,7 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
                 />
               ) : (
                 <div className="w-7 h-7 rounded-full bg-brand-navy flex items-center justify-center flex-shrink-0">
-                  <span className="text-brand-yellow font-bold text-[10px]">{authorName[0]}</span>
+                  <span className="text-brand-yellow font-bold text-[11px]">{authorName[0]}</span>
                 </div>
               )}
               <div>
@@ -286,11 +299,11 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
                     authorRole={authorRole}
                   />
                 </p>
-                <p className="text-[11px] text-ink-muted font-sans">{formatDate(publishDate)}</p>
+                <p className="text-[12px] text-ink-muted font-sans">{formatDate(publishDate)}</p>
               </div>
             </div>
             {(article.readTime ?? 0) > 0 && (
-              <span className="flex items-center gap-1 text-[10px] text-ink-muted font-sans">
+              <span className="flex items-center gap-1 text-[12px] text-ink-muted font-sans">
                 <Clock size={11} /> {article.readTime}m
               </span>
             )}
@@ -300,79 +313,78 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
     );
   }
 
-  // ── Hero (homepage lead — image on top, content below) ──────────────────────
-  if (variant === 'hero') {
+  // ── Lead Split (Category/Format page lead — image left, content right) ─────
+  if (variant === 'lead-split') {
     return (
-      <div className="group overflow-hidden rounded-xl border border-gray-100 bg-white">
-        {/* Image */}
-        <Link to={`/article/${article.slug}`} className="block">
-          <div className="relative w-full overflow-hidden bg-gray-100" style={{ aspectRatio: '16/9' }}>
+      <div className="group grid grid-cols-1 md:grid-cols-12 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-card-hover transition-shadow duration-200">
+        <Link to={`/article/${article.slug}`} className="md:col-span-7 block overflow-hidden bg-gray-100">
+          <div className="relative aspect-[16/10] md:aspect-auto md:h-full md:min-h-[280px]">
             {imageUrl ? (
               <img
-                src={imageUrl} alt={imageAlt}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-1000"
+                src={imageUrl}
+                alt={imageAlt}
+                decoding="async"
+                fetchPriority="high"
+                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center">
+              <div className="w-full h-full bg-gradient-to-br from-brand-navy to-brand-navy-dark flex items-center justify-center">
                 <span className="text-brand-yellow font-serif font-black text-5xl">{article.title?.[0] ?? '?'}</span>
               </div>
             )}
             {article.isBreaking && (
-              <span className="absolute top-3 left-3 text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-red text-white">
+              <span className="absolute top-3 left-3 text-[11px] font-bold tracking-[1.5px] uppercase px-2.5 py-0.5 rounded bg-brand-red text-white">
                 Breaking
               </span>
             )}
           </div>
         </Link>
-
-        {/* Content */}
-        <div className="p-5 md:p-7">
+        <div className="md:col-span-5 p-6 md:p-7 flex flex-col justify-center">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            {article.category?.name && (
-              <Link
-                to={`/category/${article.category.slug}`}
-                onClick={e => e.stopPropagation()}
-                className="text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-yellow text-brand-navy hover:bg-yellow-300 transition-colors"
-              >
-                {article.category.name}
-              </Link>
-            )}
+            <CategoryLabel name={article.category?.name} slug={article.category?.slug} />
             <ContentLabel type={article.contentType} />
           </div>
           <Link
             to={`/article/${article.slug}`}
-            className="block text-3xl md:text-4xl lg:text-[42px] font-serif font-bold text-ink leading-tight mb-3 group-hover:text-brand-navy transition-colors"
+            className="block font-serif font-bold text-2xl lg:text-[28px] text-ink leading-tight group-hover:text-brand-navy transition-colors mb-3"
           >
             {article.title}
           </Link>
-          {article.subtitle && (
-            <p className="text-ink-secondary text-base md:text-lg font-sans leading-relaxed mb-4 line-clamp-2 max-w-2xl">
-              {article.subtitle}
+          {(article.subtitle || article.excerpt) && (
+            <p className="text-sm text-ink-secondary line-clamp-3 leading-relaxed font-sans mb-5">
+              {article.subtitle || article.excerpt}
             </p>
           )}
-          <div className="flex items-center gap-4 flex-wrap">
-            {article.author?.avatar ? (
-              <img
-                src={article.author.avatar} alt={authorName}
-                className="w-8 h-8 rounded-full object-cover ring-1 ring-brand-navy/20"
-              />
-            ) : (
-              <div className="w-8 h-8 rounded-full bg-brand-navy flex items-center justify-center flex-shrink-0">
-                <span className="text-brand-yellow font-black text-[11px]">{authorName[0]}</span>
+          <div className="flex items-center justify-between gap-3 pt-4 border-t border-gray-100 mt-auto">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {article.author?.avatar ? (
+                <img
+                  src={article.author.avatar}
+                  alt={authorName}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-7 h-7 rounded-full object-cover flex-shrink-0"
+                />
+              ) : (
+                <div className="w-7 h-7 rounded-full bg-brand-navy flex items-center justify-center flex-shrink-0">
+                  <span className="text-brand-yellow font-bold text-[11px]">{authorName[0]}</span>
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-ink font-sans truncate">
+                  <AuthorName
+                    authorName={authorName}
+                    authorId={authorId}
+                    isGuest={isGuest}
+                    authorRole={authorRole}
+                  />
+                </p>
+                <p className="text-[11px] text-ink-muted font-sans">{formatDate(publishDate)}</p>
               </div>
-            )}
-            <span className="text-ink text-[12px] font-sans font-medium flex items-center gap-1">
-              <AuthorName
-                authorName={authorName}
-                authorId={authorId}
-                isGuest={isGuest}
-                authorRole={authorRole}
-              />
-            </span>
-            <span className="text-ink-muted text-[12px] font-sans">{formatDate(publishDate)}</span>
+            </div>
             {(article.readTime ?? 0) > 0 && (
-              <span className="text-ink-muted text-[12px] font-sans flex items-center gap-1">
-                <Clock size={11} /> {article.readTime}m read
+              <span className="flex items-center gap-1 text-[11px] text-ink-muted font-sans flex-shrink-0 tabular-nums">
+                <Clock size={11} /> {article.readTime}m
               </span>
             )}
           </div>
@@ -381,18 +393,125 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
     );
   }
 
+  // ── Hero (broadsheet editorial lead — edge-to-edge on mobile, crisp on desktop) ─
+  if (variant === 'hero') {
+    return (
+      <article className="group">
+        {/* Image — full-bleed on phones like leading news apps, rounded frame on sm+ */}
+        <Link to={`/article/${article.slug}`} className="block -mx-4 sm:mx-0 overflow-hidden sm:rounded-xl bg-surface-tertiary mb-4 sm:mb-5">
+          <div className="relative w-full aspect-[16/10] max-h-[420px]">
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={imageAlt}
+                decoding="async"
+                fetchPriority="high"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+              />
+            ) : (
+              <div className="w-full h-full bg-brand-navy flex items-center justify-center">
+                <span className="text-brand-yellow font-serif font-bold text-6xl">
+                  {article.title?.[0] ?? 'O'}
+                </span>
+              </div>
+            )}
+            {article.isBreaking && (
+              <span className="absolute top-3 left-3 text-[11px] font-bold tracking-[1.5px] uppercase px-2.5 py-1 rounded bg-brand-red text-white">
+                Breaking
+              </span>
+            )}
+          </div>
+        </Link>
+
+        {/* Meta — single clear hierarchy (no competing duplicate yellow pills) */}
+        <div className="flex items-center gap-2.5 mb-2 flex-wrap">
+          {article.category?.name && (
+            <Link
+              to={`/category/${article.category.slug}`}
+              onClick={e => e.stopPropagation()}
+              className="text-[11px] font-bold tracking-[1.5px] uppercase text-brand-red hover:text-brand-red-dark transition-colors font-sans"
+            >
+              {article.category.name}
+            </Link>
+          )}
+          {article.category?.name && article.contentType && (
+            <span className="w-1 h-1 rounded-full bg-ink-faint" aria-hidden="true" />
+          )}
+          {article.contentType && (
+            <span className="text-[11px] font-bold uppercase tracking-[1px] px-2 py-0.5 rounded bg-brand-navy text-brand-yellow font-sans">
+              {CONTENT_TYPE_MAP[article.contentType]?.label ?? article.contentType}
+            </span>
+          )}
+        </div>
+
+        {/* Display Headline */}
+        <Link
+          to={`/article/${article.slug}`}
+          className="block text-[26px] sm:text-[34px] lg:text-[42px] font-serif font-bold text-ink leading-[1.13] tracking-[-0.02em] mb-2.5 sm:mb-3 group-hover:text-brand-navy transition-colors"
+        >
+          {article.title}
+        </Link>
+
+        {/* Standfirst / excerpt */}
+        {(article.subtitle || article.excerpt) && (
+          <p className="text-ink-secondary text-[16px] lg:text-[17px] font-sans leading-[1.55] mb-4 line-clamp-2 max-w-[64ch]">
+            {article.subtitle || article.excerpt}
+          </p>
+        )}
+
+        {/* Byline */}
+        <div className="flex items-center gap-3 flex-wrap pt-3 border-t border-gray-200/80">
+          {article.author?.avatar ? (
+            <img
+              src={article.author.avatar}
+              alt={authorName}
+              loading="lazy"
+              decoding="async"
+              className="w-7 h-7 rounded-full object-cover ring-1 ring-gray-200"
+            />
+          ) : (
+            <div className="w-7 h-7 rounded-full bg-brand-navy flex items-center justify-center flex-shrink-0">
+              <span className="text-brand-yellow font-bold text-[11px]">{authorName[0]}</span>
+            </div>
+          )}
+          <span className="text-ink text-[12px] font-sans font-semibold flex items-center gap-1">
+            <AuthorName
+              authorName={authorName}
+              authorId={authorId}
+              isGuest={isGuest}
+              authorRole={authorRole}
+            />
+          </span>
+          <span className="text-ink-faint" aria-hidden="true">·</span>
+          <span className="text-ink-muted text-[12px] font-sans">{formatDate(publishDate)}</span>
+          {(article.readTime ?? 0) > 0 && (
+            <>
+              <span className="text-ink-faint" aria-hidden="true">·</span>
+              <span className="text-ink-muted text-[12px] font-sans flex items-center gap-1 tabular-nums">
+                <Clock size={12} /> {article.readTime} min read
+              </span>
+            </>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   // ── Default card ──────────────────────────────────────────────────────────
   return (
-    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-card-hover transition-all duration-300 flex flex-col">
+    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
       {imageUrl && (
         <Link to={`/article/${article.slug}`} className="block overflow-hidden flex-shrink-0">
           <div className="relative bg-gray-100" style={{ aspectRatio: '16/9' }}>
             <img
               src={imageUrl} alt={imageAlt}
-              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             />
             {article.isBreaking && (
-              <span className="absolute top-3 left-3 text-[9px] font-black tracking-[2px] uppercase px-2 py-0.5 bg-brand-red text-white">
+              <span className="absolute top-3 left-3 text-[11px] font-black tracking-[2px] uppercase px-2 py-0.5 bg-brand-red text-white">
                 Breaking
               </span>
             )}
@@ -427,7 +546,7 @@ export default function ArticleCard({ article, variant = 'default' }: Props) {
             </p>
             <p className="text-[11px] text-ink-muted font-sans">{formatDate(publishDate)}</p>
           </div>
-          <div className="flex items-center gap-3 text-ink-muted text-[10px] font-sans">
+          <div className="flex items-center gap-3 text-ink-muted text-[11px] font-sans">
             {(article.readTime ?? 0) > 0 && (
               <span className="flex items-center gap-1"><Clock size={10} /> {article.readTime}m</span>
             )}

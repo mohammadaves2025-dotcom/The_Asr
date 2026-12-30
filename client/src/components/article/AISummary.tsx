@@ -81,7 +81,7 @@ export default function AISummary({ title, excerpt, body, slug }: Props) {
   if (!loading && !error && bullets.length === 0) return null;
 
   return (
-    <div className="border-l-4 border-brand-navy bg-surface-secondary mb-8 overflow-hidden rounded-xl">
+    <div className="border border-gray-200 bg-surface-secondary mb-8 overflow-hidden rounded-xl">
       {/* Header */}
       <button
         onClick={() => setExpanded((v) => !v)}
@@ -89,10 +89,10 @@ export default function AISummary({ title, excerpt, body, slug }: Props) {
       >
         <div className="flex items-center gap-2">
           <Sparkles size={14} className="text-brand-navy flex-shrink-0" />
-          <span className="text-[11px] font-black uppercase tracking-[2px] text-brand-navy font-sans">
+          <span className="text-[11px] font-bold uppercase tracking-[1.5px] text-brand-navy font-sans">
             Read in 30 Seconds
           </span>
-          <span className="text-[9px] text-ink-muted font-sans ml-1">AI Summary</span>
+          <span className="text-[11px] text-ink-muted font-sans ml-1">AI Summary</span>
         </div>
         {expanded ? (
           <ChevronUp size={14} className="text-ink-muted flex-shrink-0" />
@@ -121,7 +121,7 @@ export default function AISummary({ title, excerpt, body, slug }: Props) {
             <ul className="space-y-2 mt-1">
               {bullets.map((b, i) => (
                 <li key={i} className="flex items-start gap-2.5">
-                  <span className="flex-shrink-0 w-4 h-4 rounded-full bg-brand-navy text-brand-yellow text-[9px] font-black flex items-center justify-center mt-0.5">
+                  <span className="flex-shrink-0 w-4 h-4 rounded-full bg-brand-navy text-brand-yellow text-[11px] font-black flex items-center justify-center mt-0.5">
                     {i + 1}
                   </span>
                   <span className="text-[13px] text-ink-secondary font-sans leading-snug">{b}</span>
@@ -130,7 +130,7 @@ export default function AISummary({ title, excerpt, body, slug }: Props) {
             </ul>
           )}
 
-          <p className="text-[9px] text-ink-faint font-sans mt-3 border-t border-gray-200 pt-2">
+          <p className="text-[11px] text-ink-faint font-sans mt-3 border-t border-gray-200 pt-2">
             AI-generated summary · Always read the full article for complete context
           </p>
         </div>

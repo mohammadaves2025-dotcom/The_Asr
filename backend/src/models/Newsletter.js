@@ -34,7 +34,7 @@ const newsletterSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-newsletterSchema.index({ email: 1 });
+// email already has unique: true above, so no duplicate index() needed
 newsletterSchema.index({ isActive: 1, isConfirmed: 1 });
 newsletterSchema.index({ unsubscribeToken: 1 });
 

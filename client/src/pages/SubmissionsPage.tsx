@@ -43,7 +43,7 @@ export default function SubmissionsPage() {
   return (
     <div className="container-site max-w-3xl py-12">
       <div className="mb-8">
-        <p className="text-[10px] font-bold uppercase tracking-[3px] text-ink-muted mb-2">Write to us</p>
+        <p className="text-[11px] font-bold uppercase tracking-[3px] text-ink-muted mb-2">Write to us</p>
         <h1 className="text-4xl font-serif font-bold text-ink mb-3">Reach Out</h1>
         <p className="text-ink-muted font-sans leading-relaxed">
           Have a tip, story idea, or want to contribute? Use the form below. All tips are kept strictly confidential.

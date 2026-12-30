@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import ArticleCard from '../components/article/ArticleCard';
 import Pagination from '../components/common/Pagination';
 import { articlesService, categoriesService } from '../services/articles';
+import { useSeoMeta } from '../hooks/useSeoMeta';
 import type { Article } from '../types';
 
 interface CategoryPageProps {
@@ -35,27 +35,33 @@ export default function CategoryPage({ fixedSlug }: CategoryPageProps) {
 }
 
 function CategoryPageInner({ slug }: { slug?: string }) {
+  const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+  const parsedPage = parseInt(searchParams.get('page') ?? '1', 10);
+  const page = Number.isNaN(parsedPage) ? 1 : Math.max(1, parsedPage);
 
   const setPage = (n: number) => {
     setSearchParams(n === 1 ? {} : { page: String(n) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Reset to page 1 when slug changes
-  useEffect(() => {
-    setSearchParams({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  // Look up the category immediately from the already-fetched ['categories']
+  // cache (populated by Header on every page load). This prevents flashing raw
+  // URL slugs (e.g. "xyz", "cricket", "abc") while /categories/:slug resolves.
+  const cachedCategories: any[] =
+    (qc.getQueryData(['categories']) as any)?.data?.data?.categories ?? [];
+  const cachedCategory = slug
+    ? cachedCategories.find((c: any) => c.slug === slug)
+    : undefined;
 
-  const { data: catData } = useQuery({
+  const { data: catData, isLoading: catLoading } = useQuery({
     queryKey: ['category', slug],
     queryFn: () => (slug ? categoriesService.getBySlug(slug) : Promise.reject()),
     enabled: !!slug,
+    staleTime: 10 * 60 * 1000,
   });
 
-  const { data: articlesData, isLoading } = useQuery({
+  const { data: articlesData, isLoading, isError } = useQuery({
     queryKey: ['articles', 'category', slug, page],
     queryFn: () =>
       articlesService.getAll({
@@ -69,12 +75,19 @@ function CategoryPageInner({ slug }: { slug?: string }) {
     staleTime: 3 * 60 * 1000,
   });
 
-  const category                = catData?.data?.data?.category;
+  const category                = catData?.data?.data?.category ?? cachedCategory;
   const articles: Article[]     = articlesData?.data?.data?.articles ?? [];
   const total: number           = articlesData?.data?.meta?.total       ?? 0;
   const totalPages: number      = articlesData?.data?.meta?.totalPages  ?? 1;
+  const isResolvingName         = !category && catLoading;
+  const displayName             = category?.name ?? (slug ? slug.replace(/-/g, ' ') : 'Category');
 
-  // On page 1 show hero + grid; on subsequent pages show all as grid
+  useSeoMeta({
+    title:       `${displayName} — The Orbis Journal`,
+    description: category?.description ?? `Latest stories in ${displayName} from The Orbis Journal.`,
+  });
+
+  // On page 1 show lead story + grid; on subsequent pages show all as grid
   const hero = page === 1 && articles.length > 0 ? articles[0] : null;
   const rest = hero ? articles.slice(1) : articles;
 
@@ -86,35 +99,36 @@ function CategoryPageInner({ slug }: { slug?: string }) {
         <div className="container-site py-8 md:py-10">
 
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 mb-4 text-[10px] font-sans text-white/40">
-            <Link to="/" className="hover:text-white transition-colors">
+          <nav className="flex items-center gap-1.5 mb-3 text-xs font-sans text-white/70" aria-label="Breadcrumb">
+            <Link to="/" className="hover:text-brand-yellow transition-colors">
               Home
             </Link>
-            <ChevronRight size={10} />
-            <span className="text-white/70 capitalize">
-              {category?.name ?? (slug ? slug.replace(/-/g, ' ') : 'Category')}
-            </span>
+            <ChevronRight size={12} className="text-white/50" aria-hidden="true" />
+            {isResolvingName ? (
+              <span className="inline-block h-3 w-24 rounded bg-white/15 animate-pulse" />
+            ) : (
+              <span className="text-white capitalize">{displayName}</span>
+            )}
           </nav>
 
-          {category?.description && (
-            <p className="text-[9px] font-black uppercase tracking-[3px] text-white/30 mb-1 font-sans">
-              Section
-            </p>
+          {isResolvingName ? (
+            <div className="h-9 w-56 rounded-lg bg-white/15 animate-pulse mb-2" />
+          ) : (
+            <h1 className="text-3xl md:text-4xl font-serif font-bold text-white mb-2 capitalize tracking-[-0.02em]">
+              {displayName}
+            </h1>
           )}
 
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-white mb-2">
-            {category?.name ?? (slug ? slug.replace(/-/g, ' ') : 'Category')}
-          </h1>
-
           {category?.description && (
-            <p className="text-white/50 text-[13px] font-sans max-w-xl leading-relaxed">
+            <p className="text-white/80 text-sm font-sans max-w-[65ch] leading-relaxed">
               {category.description}
             </p>
           )}
 
           {total > 0 && (
-            <p className="text-white/25 text-[11px] font-sans mt-3">
+            <p className="text-white/65 text-xs font-sans mt-3 tabular-nums">
               {total} article{total !== 1 ? 's' : ''}
+              {totalPages > 1 && ` · Page ${page} of ${totalPages}`}
             </p>
           )}
         </div>
@@ -123,34 +137,54 @@ function CategoryPageInner({ slug }: { slug?: string }) {
       {/* ── Article grid ─────────────────────────────────────────────────── */}
       <div className="container-site py-8 md:py-12">
 
-        {/* Loading skeleton */}
+        {/* Loading skeleton — matches card geometry */}
         {isLoading && (
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-64 shimmer" />
+              <div key={i} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="aspect-video shimmer" />
+                <div className="p-4 space-y-2.5">
+                  <div className="h-3 w-20 shimmer rounded" />
+                  <div className="h-5 w-full shimmer rounded" />
+                  <div className="h-5 w-3/4 shimmer rounded" />
+                </div>
+              </div>
             ))}
           </div>
         )}
 
+        {/* Error state */}
+        {!isLoading && isError && (
+          <div className="text-center py-20">
+            <p className="text-ink font-serif font-bold text-xl mb-2">Couldn’t load stories right now</p>
+            <p className="text-ink-muted font-sans text-sm mb-5">
+              Please check your connection and refresh the page to try again.
+            </p>
+            <Link to="/" className="btn-primary rounded-lg">
+              Back to Home
+            </Link>
+          </div>
+        )}
+
         {/* Empty state */}
-        {!isLoading && articles.length === 0 && (
+        {!isLoading && !isError && articles.length === 0 && (
           <div className="text-center py-20">
             <p className="text-ink-muted font-sans mb-4">
               No articles found in this section yet.
             </p>
-            <Link to="/" className="btn-primary">
-              ← Back to Home
+            <Link to="/" className="btn-primary rounded-lg">
+              Back to Home
             </Link>
           </div>
         )}
 
         {/* Content */}
-        {!isLoading && articles.length > 0 && (
+        {!isLoading && !isError && articles.length > 0 && (
           <>
-            {/* Hero — only on page 1 */}
+            {/* Compact horizontal lead story — keeps the grid visible above the fold */}
             {hero && (
-              <div className="mb-8 pb-8 border-b-2 border-ink">
-                <ArticleCard article={hero} variant="featured-side" />
+              <div className="mb-8 pb-8 border-b border-gray-200">
+                <ArticleCard article={hero} variant="lead-split" />
               </div>
             )}
 
@@ -163,7 +197,7 @@ function CategoryPageInner({ slug }: { slug?: string }) {
               </div>
             )}
 
-            {/* ── Numbered pagination (replaces Load More) ── */}
+            {/* ── Numbered pagination ── */}
             <Pagination
               page={page}
               totalPages={totalPages}

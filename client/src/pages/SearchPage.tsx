@@ -7,7 +7,6 @@
 //  - "Load More" replaced with numbered Pagination component
 //  - Page resets to 1 whenever the query changes
 // ─────────────────────────────────────────────────────────────────────────────
-import { useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
@@ -22,7 +21,8 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const query = searchParams.get('q')  ?? '';
-  const page  = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+  const parsedPage = parseInt(searchParams.get('page') ?? '1', 10);
+  const page  = Number.isNaN(parsedPage) ? 1 : Math.max(1, parsedPage);
 
   // Derive a local input value from the URL param so the field is controlled
   const setQuery = (q: string) =>
@@ -35,12 +35,6 @@ export default function SearchPage() {
     setSearchParams(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  // Reset to page 1 when query changes
-  useEffect(() => {
-    if (query) setSearchParams({ q: query });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
 
   const { data, isLoading } = useQuery({
     queryKey: ['search', query, page],
@@ -73,9 +67,6 @@ export default function SearchPage() {
       {/* Search header */}
       <div className="bg-brand-navy">
         <div className="container-site py-10 md:py-14">
-          <p className="text-[9px] font-black uppercase tracking-[3px] text-white/30 mb-4 font-sans">
-            Search
-          </p>
           <form
             onSubmit={handleSearchSubmit}
             className="flex items-end border-b-2 border-brand-yellow pb-2 max-w-2xl"
@@ -86,7 +77,7 @@ export default function SearchPage() {
               defaultValue={query}
               key={query}          // re-mount when URL query changes so defaultValue updates
               placeholder="Search articles, topics, journalists…"
-              className="flex-1 bg-transparent text-white text-2xl md:text-3xl font-serif placeholder:text-white/20 outline-none py-2"
+              className="flex-1 bg-transparent text-white text-2xl md:text-3xl font-serif placeholder:text-white/50 outline-none py-2"
               autoFocus
             />
             {query && (

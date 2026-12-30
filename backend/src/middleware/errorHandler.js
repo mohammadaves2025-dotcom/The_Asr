@@ -55,7 +55,9 @@ const errorHandler = (err, req, res, next) => {
     logger.warn(`${statusCode} ${req.method} ${req.originalUrl} — ${message}`);
   }
 
-  const payload = { success: false, message };
+  const isProd = process.env.NODE_ENV === 'production';
+  const clientMessage = statusCode >= 500 && isProd ? 'Internal Server Error' : message;
+  const payload = { success: false, message: clientMessage };
   if (errors) payload.errors = errors;
   if (process.env.NODE_ENV === 'development') payload.stack = err.stack;
 

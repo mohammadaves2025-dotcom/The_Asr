@@ -155,7 +155,7 @@ export default function ProfilePage() {
         <div>
           <h1 className="text-2xl font-serif font-bold text-ink">{user.name}</h1>
           <p className="text-ink-muted text-sm font-sans">{user.email}</p>
-          <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-brand-yellow text-brand-navy">
+          <span className="inline-block mt-1 text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-brand-yellow text-brand-navy">
             {user.role}
           </span>
         </div>

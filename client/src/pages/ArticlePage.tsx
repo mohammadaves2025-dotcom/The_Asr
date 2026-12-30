@@ -26,21 +26,31 @@ import { useSeoMeta } from '../hooks/useSeoMeta';
 import api from '../services/api';
 import type { Article, User } from '../types';
 
-// ── Reading progress bar ───────────────────────────────────────────────────────
+// ── Reading progress bar (GPU-composited scaleX, zero layout thrash) ─────────
 function ReadingProgress() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    let ticking = false;
+    const update = () => {
+      if (ref.current) {
+        const doc = document.documentElement;
+        const total = doc.scrollHeight - doc.clientHeight;
+        const ratio = total > 0 ? Math.min(Math.max(window.scrollY / total, 0), 1) : 0;
+        ref.current.style.transform = `scaleX(${ratio})`;
+      }
+      ticking = false;
+    };
     const onScroll = () => {
-      if (!ref.current) return;
-      const doc = document.documentElement;
-      const total = doc.scrollHeight - doc.clientHeight;
-      ref.current.style.width =
-        total > 0 ? `${Math.min((window.scrollY / total) * 100, 100)}%` : '0%';
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    update();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  return <div ref={ref} id="reading-progress" style={{ width: '0%' }} />;
+  return <div ref={ref} id="reading-progress" />;
 }
 
 // ── Read Also card — styled image-left card, used for inline body placeholders ──
@@ -56,11 +66,11 @@ function ReadAlsoCard({ slug }: { slug: string }) {
 
   if (isLoading) {
     return (
-      <div className="my-8 border-l-4 border-brand-yellow bg-surface-secondary p-4 rounded-r-xl animate-pulse">
-        <p className="text-[9px] font-black uppercase tracking-[3px] text-brand-red mb-3 font-sans">Read Also</p>
+      <div className="my-8 border border-gray-200 bg-surface-secondary p-4 rounded-xl">
+        <p className="text-[11px] font-bold uppercase tracking-[2px] text-brand-red mb-3 font-sans">Read Also</p>
         <div className="flex items-start gap-3">
-          <div className="w-24 aspect-video rounded-lg bg-gray-200 flex-shrink-0" />
-          <div className="h-4 bg-gray-200 rounded w-3/4 mt-1" />
+          <div className="w-24 aspect-video rounded-lg shimmer flex-shrink-0" />
+          <div className="h-4 shimmer rounded w-3/4 mt-1" />
         </div>
       </div>
     );
@@ -69,11 +79,11 @@ function ReadAlsoCard({ slug }: { slug: string }) {
   if (!art) return null;
 
   return (
-    <div className="my-8 border-l-4 border-brand-yellow bg-surface-secondary p-4 rounded-r-xl">
-      <p className="text-[9px] font-black uppercase tracking-[3px] text-brand-red mb-3 font-sans">Read Also</p>
+    <div className="my-8 border border-gray-200 bg-surface-secondary p-4 rounded-xl">
+      <p className="text-[11px] font-bold uppercase tracking-[2px] text-brand-red mb-3 font-sans">Read Also</p>
       <Link to={`/article/${art.slug}`} className="flex items-start gap-3 group no-underline">
         {art.featuredImage?.url && (
-          <img src={art.featuredImage.url} alt={art.title} className="w-24 aspect-video object-cover rounded-lg flex-shrink-0" />
+          <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-24 aspect-video object-cover rounded-lg flex-shrink-0" />
         )}
         <p className="text-[14px] font-serif font-semibold text-ink group-hover:text-brand-navy transition-colors leading-snug line-clamp-2">
           {art.title}
@@ -139,7 +149,7 @@ function ShareBar({ article }: { article: Article }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 py-5 border-y border-gray-200 my-8">
-      <span className="text-[10px] font-black uppercase tracking-[2px] text-ink-muted mr-1 font-sans">
+      <span className="text-[11px] font-black uppercase tracking-[2px] text-ink-muted mr-1 font-sans">
         Share
       </span>
 
@@ -196,10 +206,10 @@ function AuthorCard({ article }: { article: Article }) {
     : article.author?.bio;
 
   return (
-    <div className="mt-12 bg-brand-navy rounded-none overflow-hidden">
+    <div className="mt-12 bg-brand-navy rounded-xl overflow-hidden">
       {/* Header bar */}
       <div className="bg-brand-yellow px-6 py-2.5">
-        <p className="text-[10px] font-black uppercase tracking-[3px] text-brand-navy font-sans">
+        <p className="text-[11px] font-black uppercase tracking-[3px] text-brand-navy font-sans">
           About the Author
         </p>
       </div>
@@ -256,7 +266,7 @@ function AuthorCard({ article }: { article: Article }) {
           {!article.isGuestAuthor && article.author?._id && (
             <Link
               to={`/author/${article.author._id}`}
-              className="inline-flex items-center gap-1.5 mt-4 text-[10px] font-black uppercase tracking-[2px] text-brand-yellow hover:text-white transition-colors font-sans"
+              className="inline-flex items-center gap-1.5 mt-4 text-[11px] font-black uppercase tracking-[2px] text-brand-yellow hover:text-white transition-colors font-sans"
             >
               More by {authorName} →
             </Link>
@@ -315,7 +325,7 @@ function GoogleSignInPrompt({
         >
           ×
         </button>
-        <p className="text-[9px] font-black uppercase tracking-[3px] text-brand-yellow mb-2 font-sans">
+        <p className="text-[11px] font-black uppercase tracking-[3px] text-brand-yellow mb-2 font-sans">
           The Orbis Journal
         </p>
         <p className="font-serif font-bold text-[15px] leading-snug mb-1">
@@ -504,7 +514,7 @@ export default function ArticlePage() {
             <div className="lg:col-span-8">
 
               {/* Breadcrumb */}
-              <nav className="flex items-center gap-2 text-[10px] text-ink-muted mb-6 font-sans">
+              <nav className="flex items-center gap-2 text-[11px] text-ink-muted mb-6 font-sans">
                 <Link
                   to="/"
                   className="hover:text-brand-navy transition-colors flex items-center gap-1"
@@ -527,29 +537,29 @@ export default function ArticlePage() {
               {/* Labels */}
               <div className="flex items-center flex-wrap gap-2 mb-4">
                 {article.isBreaking && (
-                  <span className="text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-red text-white rounded-full">
+                  <span className="text-[11px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-red text-white rounded-full">
                     Breaking
                   </span>
                 )}
                 {article.isVerified && (
-                  <span className="text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-green-50 text-green-800 rounded-full">
+                  <span className="text-[11px] font-black tracking-[2px] uppercase px-2 py-1 bg-green-50 text-green-800 rounded-full">
                     ✓ Verified
                   </span>
                 )}
                 {article.contentType === 'features' && (
-                  <span className="text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-yellow text-brand-navy rounded-full">
+                  <span className="text-[11px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-yellow text-brand-navy rounded-full">
                     Features
                   </span>
                 )}
                 {article.contentType === 'orbis-original' && (
-                  <span className="text-[9px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-red text-white rounded-full">
+                  <span className="text-[11px] font-black tracking-[2px] uppercase px-2 py-1 bg-brand-red text-white rounded-full">
                     Orbis Original
                   </span>
                 )}
                 {article.category && (
                   <Link
                     to={`/category/${article.category.slug}`}
-                    className="text-[9px] font-black tracking-[2px] uppercase text-brand-red hover:underline font-sans"
+                    className="text-[11px] font-black tracking-[2px] uppercase text-brand-red hover:underline font-sans"
                   >
                     {article.category.name}
                   </Link>
@@ -615,7 +625,7 @@ export default function ArticlePage() {
                       </span>
                     )}
                     {article.author?.designation && (
-                      <span className="text-[10px] text-ink-muted font-sans">
+                      <span className="text-[11px] text-ink-muted font-sans">
                         {article.author.designation}
                       </span>
                     )}
@@ -702,7 +712,7 @@ export default function ArticlePage() {
               {article.series && (
                 <div className="flex items-center gap-3 mb-6 p-4 bg-surface-secondary border-l-4 border-brand-navy">
                   <div>
-                    <p className="text-[9px] font-black uppercase tracking-[2px] text-ink-muted font-sans">
+                    <p className="text-[11px] font-black uppercase tracking-[2px] text-ink-muted font-sans">
                       Part {article.seriesPart} of a series
                     </p>
                     <p className="text-[13px] font-serif font-semibold text-ink">
@@ -737,8 +747,8 @@ export default function ArticlePage() {
 
               {/* Read Also — mid-article */}
               {related.length > 0 && (
-                <div className="my-8 border-l-4 border-brand-yellow bg-surface-secondary p-4 rounded-r-xl">
-                  <p className="text-[9px] font-black uppercase tracking-[3px] text-brand-red mb-3 font-sans">Read Also</p>
+                <div className="my-8 border border-gray-200 bg-surface-secondary p-5 rounded-xl">
+                  <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-brand-red mb-3 font-sans">Read Also</p>
                   <div className="space-y-3">
                     {related.slice(0, 2).map((art) => (
                       <Link
@@ -747,7 +757,7 @@ export default function ArticlePage() {
                         className="flex items-start gap-3 group no-underline"
                       >
                         {art.featuredImage?.url && (
-                          <img src={art.featuredImage.url} alt={art.title} className="w-24 aspect-video object-cover rounded-lg flex-shrink-0" />
+                          <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-24 aspect-video object-cover rounded-lg flex-shrink-0" />
                         )}
                         <p className="text-[14px] font-serif font-semibold text-ink group-hover:text-brand-navy transition-colors leading-snug line-clamp-2">
                           {art.title}
@@ -765,7 +775,7 @@ export default function ArticlePage() {
                     <Link
                       key={tag}
                       to={`/tag/${encodeURIComponent(tag)}`}
-                      className="text-[10px] font-bold uppercase tracking-[1.5px] px-3 py-1.5 bg-brand-navy text-brand-yellow hover:bg-brand-yellow hover:text-brand-navy transition-all font-sans"
+                      className="text-[11px] font-bold uppercase tracking-[1.5px] px-3 py-1.5 bg-brand-navy text-brand-yellow hover:bg-brand-yellow hover:text-brand-navy transition-all font-sans"
                     >
                       #{tag}
                     </Link>
@@ -807,7 +817,7 @@ export default function ArticlePage() {
                 {/* Related articles — horizontal layout (thumbnail left, title right) */}
                 {related.length > 0 && (
                   <div>
-                    <p className="text-[9px] font-black uppercase tracking-[3px] text-ink-muted mb-4 border-b-2 border-ink pb-3 font-sans">
+                    <p className="text-[11px] font-black uppercase tracking-[3px] text-ink-muted mb-4 border-b-2 border-ink pb-3 font-sans">
                       Related Stories
                     </p>
                     <div>

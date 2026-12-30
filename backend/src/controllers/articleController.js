@@ -185,6 +185,19 @@ exports.createArticle = async (req, res, next) => {
       if (!['draft', 'review'].includes(safeStatus)) {
         return sendError(res, { statusCode: 403, message: 'Contributors can only save as draft or submit for review.' });
       }
+      delete rest.isFeatured;
+      delete rest.isBreaking;
+    }
+
+    // Conflict prevention: only published articles can be Hero or Breaking
+    if (safeStatus !== 'published') {
+      rest.isFeatured = false;
+      rest.isBreaking = false;
+    }
+
+    // Guarantee single Hero if creating directly as published + featured
+    if (safeStatus === 'published' && rest.isFeatured) {
+      await Article.updateMany({ isFeatured: true }, { isFeatured: false });
     }
 
     const article = await Article.create({ ...rest, status: safeStatus, author: req.user._id });
@@ -236,12 +249,39 @@ exports.updateArticle = async (req, res, next) => {
       }
     }
 
+    const nextStatus = safeBody.status ?? article.status;
+    let clearedFlags = [];
+
+    // Conflict prevention 1: non-published articles cannot remain Hero or Breaking
+    if (nextStatus !== 'published') {
+      if (article.isFeatured || safeBody.isFeatured) {
+        safeBody.isFeatured = false;
+        clearedFlags.push('Hero');
+      }
+      if (article.isBreaking || safeBody.isBreaking) {
+        safeBody.isBreaking = false;
+        clearedFlags.push('Breaking');
+      }
+    }
+
+    // Conflict prevention 2: setting isFeatured=true clears it on every other article
+    if (nextStatus === 'published' && safeBody.isFeatured === true) {
+      await Article.updateMany(
+        { _id: { $ne: article._id }, isFeatured: true },
+        { isFeatured: false }
+      );
+    }
+
     article.editHistory.push({ editedBy: req.user._id, note: req.body.editNote });
     article.lastEditedBy = req.user._id;
     Object.assign(article, safeBody);
     await article.save();
 
-    return sendSuccess(res, { message: 'Article updated', data: { article } });
+    const msg = clearedFlags.length
+      ? `Article updated (${clearedFlags.join(' & ')} flag cleared because status is ${nextStatus})`
+      : 'Article updated';
+
+    return sendSuccess(res, { message: msg, data: { article } });
   } catch (err) {
     next(err);
   }
@@ -361,9 +401,15 @@ exports.setHero = async (req, res, next) => {
 
     if (id !== 'none') {
       // Only allow published articles to be set as hero
-      const exists = await Article.exists({ _id: id, status: 'published' });
-      if (!exists) {
-        return res.status(404).json({ success: false, message: 'Published article not found' });
+      const target = await Article.findById(id).select('status title').lean();
+      if (!target) {
+        return res.status(404).json({ success: false, message: 'Article not found' });
+      }
+      if (target.status !== 'published') {
+        return res.status(400).json({
+          success: false,
+          message: 'Only published articles can be set as Hero. Publish the article first.',
+        });
       }
     }
 

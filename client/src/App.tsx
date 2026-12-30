@@ -151,7 +151,7 @@ export default function App() {
           style: {
             fontFamily: 'DM Sans, system-ui, sans-serif',
             fontSize:   '13px',
-            borderRadius: '0px',
+            borderRadius: '8px',
             border:     '1px solid #e2e8f0',
           },
           success: {

@@ -69,7 +69,7 @@ export default function NewsletterInline({ source = 'inline', variant = 'dark' }
   // dark variant (used in article page and homepage sidebar)
   return (
     <div className={`p-6 rounded-2xl ${variant === 'dark' ? 'bg-brand-navy text-white' : 'bg-surface-secondary border border-gray-200'}`}>
-      <p className={`text-[9px] font-black uppercase tracking-[3px] mb-2 font-sans ${variant === 'dark' ? 'text-brand-yellow' : 'text-ink-muted'}`}>
+      <p className={`text-[11px] font-black uppercase tracking-[3px] mb-2 font-sans ${variant === 'dark' ? 'text-brand-yellow' : 'text-ink-muted'}`}>
         Free Newsletter
       </p>
       <h3 className={`font-serif font-bold text-lg leading-snug mb-1.5 ${variant === 'dark' ? 'text-white' : 'text-ink'}`}>
@@ -105,7 +105,7 @@ export default function NewsletterInline({ source = 'inline', variant = 'dark' }
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="flex items-center justify-center gap-2 bg-brand-yellow text-brand-navy font-black text-[10px] uppercase tracking-[2px] py-2.5 rounded-lg hover:bg-yellow-400 transition-colors disabled:opacity-60 font-sans"
+          className="flex items-center justify-center gap-2 bg-brand-yellow text-brand-navy font-black text-[11px] uppercase tracking-[2px] py-2.5 rounded-lg hover:bg-yellow-400 transition-colors disabled:opacity-60 font-sans"
         >
           {status === 'loading' ? 'Subscribing…' : <><Send size={12} /> Subscribe Free</>}
         </button>

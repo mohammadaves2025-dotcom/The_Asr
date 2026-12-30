@@ -16,8 +16,8 @@ const MASTHEAD_STYLES = {
   },
   'navy-on-yellow': {
     wrapper: 'bg-brand-yellow',
-    wordmark: 'text-brand-navy group-hover:opacity-70',
-    tagline: 'text-brand-navy/50',
+    wordmark: 'text-brand-navy group-hover:opacity-80',
+    tagline: 'text-brand-navy/80',
   },
 } as const;
 
@@ -104,30 +104,30 @@ export default function Header() {
 
   // ── Shared category nav link classes ─────────────────────────────────────────
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex-shrink-0 px-4 py-2.5 text-[11px] font-bold font-sans uppercase tracking-[1.5px] whitespace-nowrap transition-colors border-b-2 ${isActive
+    `flex-shrink-0 snap-start px-3.5 md:px-4 py-3 md:py-2.5 text-[12px] font-bold font-sans uppercase tracking-[0.8px] whitespace-nowrap transition-colors border-b-2 ${isActive
       ? 'text-brand-yellow border-brand-yellow'
-      : 'text-white/65 border-transparent hover:text-white hover:border-white/30'
+      : 'text-white/80 border-transparent hover:text-white hover:border-white/40'
     }`;
 
   return (
     <>
       {/* ── Main Header ─────────────────────────────────────────────────────── */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-nav' : ''
+        className={`sticky top-0 z-40 transition-shadow duration-200 ${scrolled ? 'shadow-nav' : ''
           }`}
       >
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className={`${theme.wrapper} transition-colors`}>
-          <div className="container-site py-3 flex items-center gap-4">
+          <div className="container-site min-h-[52px] py-2 md:py-3 flex items-center gap-2 md:gap-4">
 
             {/* Logo */}
-            <Link to="/" className="flex-shrink-0 group">
+            <Link to="/" className="flex-shrink-0 group min-w-0">
               <div className="flex items-baseline gap-0">
-                <span className={`text-[26px] md:text-[30px] font-serif font-black leading-none transition-opacity ${theme.wordmark}`}>
+                <span className={`text-[21px] sm:text-[26px] md:text-[30px] font-serif font-black leading-none tracking-[-0.015em] whitespace-nowrap transition-opacity ${theme.wordmark}`}>
                   The Orbis Journal
                 </span>
               </div>
-              <span className={`text-[7.5px] font-bold font-sans uppercase tracking-[4px] hidden sm:block mt-0.5 ${theme.tagline}`}>
+              <span className={`text-[11px] font-bold font-sans uppercase tracking-[2px] hidden sm:block mt-0.5 ${theme.tagline}`}>
                 Human Rights · Minorities · Justice
               </span>
             </Link>
@@ -136,24 +136,24 @@ export default function Header() {
             <div className="flex-1" />
 
             {/* Right actions */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 md:gap-1.5 flex-shrink-0">
 
               {/* Search button */}
               <button
                 onClick={() => setSearchOpen(true)}
-                className={`p-2.5 transition-all rounded-lg ${MASTHEAD_THEME === 'yellow-on-navy'
-                    ? 'text-white/60 hover:text-white hover:bg-white/10'
-                    : 'text-brand-navy/60 hover:text-brand-navy hover:bg-brand-navy/10'
+                className={`w-9 h-9 md:w-auto md:h-auto md:p-2.5 flex items-center justify-center transition-colors rounded-full md:rounded-lg ${MASTHEAD_THEME === 'yellow-on-navy'
+                    ? 'text-white/80 hover:text-white hover:bg-white/10'
+                    : 'text-brand-navy/80 hover:text-brand-navy hover:bg-brand-navy/10'
                   }`}
                 aria-label="Search"
               >
-                <Search size={17} strokeWidth={2} />
+                <Search size={18} strokeWidth={2} />
               </button>
 
               {/* Support Us — desktop only */}
               <Link
                 to="/support"
-                className={`hidden md:flex btn-primary py-2 px-4 text-[10px] rounded-lg ${MASTHEAD_THEME === 'yellow-on-navy'
+                className={`hidden md:flex btn-primary py-2 px-4 text-[11px] rounded-lg ${MASTHEAD_THEME === 'yellow-on-navy'
                     ? 'bg-brand-yellow text-brand-navy hover:bg-yellow-300'
                     : 'bg-brand-navy text-brand-yellow hover:bg-brand-navy/80'
                   }`}
@@ -164,13 +164,13 @@ export default function Header() {
               {/* Hamburger — mobile only */}
               <button
                 onClick={() => setMobileOpen(true)}
-                className={`md:hidden p-2.5 transition-colors ${MASTHEAD_THEME === 'yellow-on-navy'
-                    ? 'text-white hover:text-brand-yellow'
-                    : 'text-brand-navy hover:text-brand-navy/70'
+                className={`md:hidden w-9 h-9 flex items-center justify-center rounded-full transition-colors ${MASTHEAD_THEME === 'yellow-on-navy'
+                    ? 'text-white hover:text-brand-yellow hover:bg-white/10'
+                    : 'text-brand-navy hover:bg-brand-navy/10'
                   }`}
                 aria-label="Open menu"
               >
-                <Menu size={21} />
+                <Menu size={20} strokeWidth={2.2} />
               </button>
             </div>
           </div>
@@ -187,7 +187,7 @@ export default function Header() {
           <div className="container-site relative flex items-center">
 
             {/* Scrollable nav items */}
-            <div className="flex items-center overflow-x-auto scrollbar-hide flex-1 min-w-0">
+            <div className="flex items-center overflow-x-auto scrollbar-hide snap-x snap-mandatory flex-1 min-w-0 pr-6 md:pr-0">
               {navItems.map((item) => (
                 <NavLink
                   key={item.href}
@@ -199,6 +199,11 @@ export default function Header() {
                 </NavLink>
               ))}
             </div>
+            {/* Subtle right-edge scroll hint fade on mobile */}
+            <div
+              aria-hidden="true"
+              className="md:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-brand-navy to-transparent"
+            />
 
             {/* ── More dropdown — outside scroll container so it never gets clipped ── */}
             {moreCategories.length > 0 && (
@@ -206,9 +211,11 @@ export default function Header() {
                 <button
                   onClick={() => setMoreOpen(v => !v)}
                   onMouseEnter={() => setMoreOpen(true)}
-                  className={`flex items-center gap-1 px-4 py-2.5 text-[11px] font-bold font-sans uppercase tracking-[1.5px] whitespace-nowrap transition-colors border-b-2 ${moreOpen
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  className={`flex items-center gap-1 px-4 py-2.5 text-[12px] font-bold font-sans uppercase tracking-[0.8px] whitespace-nowrap transition-colors border-b-2 ${moreOpen
                     ? 'text-brand-yellow border-brand-yellow'
-                    : 'text-white/65 border-transparent hover:text-white hover:border-white/30'
+                    : 'text-white/80 border-transparent hover:text-white hover:border-white/40'
                     }`}
                 >
                   More
@@ -222,11 +229,9 @@ export default function Header() {
                   <div
                     className="absolute right-0 top-full w-64 z-[100]"
                     onMouseLeave={() => setMoreOpen(false)}
+                    role="menu"
                   >
-                    <div className="bg-white rounded-xl mt-1 overflow-hidden shadow-overlay border-t-[3px] border-brand-red">
-                      <div className="px-4 pt-3.5 pb-2 border-b border-gray-100">
-                        <p className="text-[11px] font-black uppercase tracking-[2.5px] text-brand-red font-sans">More Sections</p>
-                      </div>
+                    <div className="bg-white rounded-xl mt-1 overflow-hidden shadow-overlay border border-gray-200">
                       {moreCategories.map((cat: any) => (
                         <NavLink
                           key={cat._id}
@@ -287,7 +292,7 @@ export default function Header() {
               </div>
               <div className="px-5 py-3 bg-surface-secondary flex items-center justify-between">
                 <p className="text-[11px] text-ink-muted font-sans">
-                  Press <kbd className="bg-white border border-gray-200 px-1.5 py-0.5 rounded text-[10px] text-ink shadow-sm">Enter</kbd> to search
+                  Press <kbd className="bg-white border border-gray-200 px-1.5 py-0.5 rounded text-[11px] text-ink shadow-sm">Enter</kbd> to search
                 </p>
                 <button
                   onClick={handleSearch as any}
@@ -301,106 +306,172 @@ export default function Header() {
         </div>
       )}
 
-      {/* ── Mobile Menu ──────────────────────────────────────────────────────── */}
+      {/* ── Mobile Slide-Over Drawer ────────────────────────────────────────── */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-brand-navy flex flex-col">
+        <div
+          className="md:hidden fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          {/* Dimmed backdrop — tap outside to close */}
+          <div
+            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
 
-          {/* Mobile header bar — FLIPPED: yellow bg, navy text */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-brand-navy/20"
-            style={{ background: '#fbfc09' }}>
-            <Link to="/" onClick={() => setMobileOpen(false)}>
-              <span className="text-2xl font-serif font-bold text-brand-navy">The Orbis Journal</span>
-            </Link>
-            <button onClick={() => setMobileOpen(false)} className="text-brand-navy/60 hover:text-brand-navy p-1">
-              <X size={22} />
-            </button>
-          </div>
-
-          <nav className="flex-1 overflow-y-auto divide-y divide-white/5">
-            {/* Sections group header */}
-            <div className="px-5 pt-5 pb-2">
-              <p className="text-[9px] font-bold uppercase tracking-[3px] text-white/20">Sections</p>
-            </div>
-
-            {/* Primary nav items */}
-            {navItems.map((item) => (
-              <NavLink
-                key={item.href}
-                to={item.href}
-                end={item.href === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-5 py-3.5 text-[13px] font-bold uppercase tracking-[1.5px] font-sans transition-colors ${isActive ? 'text-brand-yellow' : 'text-white/60 hover:text-white'
-                  }`
-                }
-              >
-                {item.label}
-                <ChevronRight size={14} className="opacity-30" />
-              </NavLink>
-            ))}
-
-            {/* More categories — same font size as primary */}
-            {moreCategories.map((cat: any) => (
-              <NavLink
-                key={cat._id}
-                to={`/category/${cat.slug}`}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-5 py-3.5 text-[13px] font-bold uppercase tracking-[1.5px] font-sans transition-colors ${isActive ? 'text-brand-yellow' : 'text-white/60 hover:text-white'
-                  }`
-                }
-              >
-                {cat.name}
-                <ChevronRight size={14} className="opacity-30" />
-              </NavLink>
-            ))}
-
-            {/* About group */}
-            <div className="px-5 pt-5 pb-2">
-              <p className="text-[9px] font-bold uppercase tracking-[3px] text-white/20">About</p>
-            </div>
-            {[
-              { label: 'About Us', href: '/about' },
-              { label: 'Support Us', href: '/support' },
-              { label: 'Write For Us', href: '/submissions' },
-              { label: 'Contact', href: '/contact' },
-            ].map((item) => (
-              <NavLink
-                key={item.href}
-                to={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between px-5 py-3.5 text-[12px] text-white/40 hover:text-white transition-colors font-sans border-t border-white/5"
-              >
-                {item.label}
-                <ChevronRight size={13} className="opacity-20" />
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="p-4 border-t border-white/10 grid grid-cols-2 gap-3">
-            {isAuthenticated ? (
-              <button
-                onClick={() => { logout(); setMobileOpen(false); }}
-                className="text-center border border-white/20 text-white text-[10px] font-black uppercase tracking-[2px] py-3 rounded-lg hover:bg-white/10 transition-colors font-sans"
-              >
-                Logout
-              </button>
-            ) : (
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="text-center border border-white/20 text-white text-[10px] font-black uppercase tracking-[2px] py-3 rounded-lg hover:bg-white/10 transition-colors font-sans"
-              >
-                Sign In
+          {/* Drawer panel */}
+          <div className="relative z-10 w-[86vw] max-w-[340px] h-full bg-brand-navy text-white flex flex-col shadow-2xl">
+            {/* Header bar */}
+            <div className="flex items-center justify-between px-5 py-3.5 bg-brand-yellow flex-shrink-0">
+              <Link to="/" onClick={() => setMobileOpen(false)}>
+                <span className="text-[20px] font-serif font-black text-brand-navy tracking-[-0.015em]">
+                  The Orbis Journal
+                </span>
               </Link>
-            )}
-            <Link
-              to="/support"
-              onClick={() => setMobileOpen(false)}
-              className="text-center bg-brand-yellow text-brand-navy text-[10px] font-black uppercase tracking-[2px] py-3 rounded-lg hover:bg-yellow-400 transition-colors font-sans"
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-brand-navy hover:bg-brand-navy/10 transition-colors"
+                aria-label="Close menu"
+              >
+                <X size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            {/* Inline search */}
+            <form
+              onSubmit={(e) => {
+                handleSearch(e);
+                setMobileOpen(false);
+              }}
+              className="px-4 py-3 border-b border-white/10 flex-shrink-0"
             >
-              Donate
-            </Link>
+              <div className="flex items-center gap-2.5 bg-white/10 focus-within:bg-white/15 rounded-xl px-3.5 py-2.5 transition-colors">
+                <Search size={15} className="text-white/65 flex-shrink-0" />
+                <input
+                  type="text"
+                  value={searchQ}
+                  onChange={(e) => setSearchQ(e.target.value)}
+                  placeholder="Search stories, topics…"
+                  className="flex-1 bg-transparent text-sm text-white placeholder:text-white/55 outline-none font-sans"
+                />
+              </div>
+            </form>
+
+            {/* Scrollable body */}
+            <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+              {/* Primary Sections — crisp serif navigation */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-white/60 px-1 mb-2">
+                  Sections
+                </p>
+                <div className="divide-y divide-white/10">
+                  {navItems.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      to={item.href}
+                      end={item.href === '/'}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center justify-between px-1 py-2.5 font-serif text-[19px] font-bold transition-colors ${
+                          isActive ? 'text-brand-yellow' : 'text-white hover:text-brand-yellow'
+                        }`
+                      }
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight size={15} className="text-white/40" />
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+
+              {/* More Topics — clean typographic list (no pill chips or colored dots) */}
+              {moreCategories.length > 0 && (
+                <div className="pt-4 border-t border-white/15">
+                  <div className="divide-y divide-white/10">
+                    {moreCategories.map((cat: any) => (
+                      <NavLink
+                        key={cat._id}
+                        to={`/category/${cat.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className={({ isActive }) =>
+                          `block px-1 py-2.5 text-[15px] font-sans transition-colors ${
+                            isActive
+                              ? 'text-brand-yellow font-semibold'
+                              : 'text-white/85 hover:text-brand-yellow'
+                          }`
+                        }
+                      >
+                        {cat.name}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Editorial & Info — quiet, uncluttered secondary links */}
+              <div className="pt-4 border-t border-white/15">
+                <ul className="space-y-2.5 px-1">
+                  {[
+                    { label: 'About', href: '/about' },
+                    { label: 'Write for us', href: '/submissions' },
+                    { label: 'Editorial policy', href: '/editorial-policy' },
+                    { label: 'Corrections', href: '/corrections' },
+                    { label: 'Funding', href: '/funding' },
+                    { label: 'Contact', href: '/contact' },
+                  ].map((item) => (
+                    <li key={item.href}>
+                      <NavLink
+                        to={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={({ isActive }) =>
+                          `text-[14px] font-sans transition-colors ${
+                            isActive
+                              ? 'text-brand-yellow font-medium'
+                              : 'text-white/70 hover:text-white'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </nav>
+
+            {/* Bottom action — single clear CTA + quiet account link */}
+            <div
+              className="px-5 pt-4 pb-4 border-t border-white/10 bg-brand-navy-dark flex-shrink-0 space-y-2.5"
+              style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+            >
+              <Link
+                to="/support"
+                onClick={() => setMobileOpen(false)}
+                className="block w-full text-center bg-brand-yellow text-brand-navy text-[13px] font-bold py-3 rounded-lg hover:bg-yellow-300 transition-colors font-sans"
+              >
+                Support The Orbis Journal
+              </Link>
+              <div className="text-center">
+                {isAuthenticated ? (
+                  <button
+                    onClick={() => { logout(); setMobileOpen(false); }}
+                    className="text-[13px] font-sans text-white/75 hover:text-white underline underline-offset-4 transition-colors py-1"
+                  >
+                    Sign out
+                  </button>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-block text-[13px] font-sans text-white/75 hover:text-white underline underline-offset-4 transition-colors py-1"
+                  >
+                    Sign in to your account
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

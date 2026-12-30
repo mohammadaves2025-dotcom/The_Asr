@@ -26,7 +26,7 @@ export default function NewsletterPage() {
         <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-yellow mb-6">
           <Mail size={28} className="text-brand-navy" />
         </div>
-        <p className="text-[10px] font-bold uppercase tracking-[4px] text-brand-yellow mb-3">Free · No Spam · Weekly</p>
+        <p className="text-[11px] font-bold uppercase tracking-[4px] text-brand-yellow mb-3">Free · No Spam · Weekly</p>
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-white mb-4 leading-tight">
           The Orbis Journal Dispatch
         </h1>

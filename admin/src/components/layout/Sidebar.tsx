@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, FileText, Users, MessageSquare, Tags, Mail, Send, Settings, LogOut, ChevronRight, ExternalLink
+  LayoutDashboard, FileText, Users, MessageSquare, Tags, Mail, Send, Settings, LogOut, ChevronRight, ExternalLink, X
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AuthContext';
 import { cn } from '../../utils/helpers';
@@ -43,10 +43,11 @@ const NAV_ITEMS = [
 
 interface Props {
   collapsed: boolean;
-  onCollapse?: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
-export default function Sidebar({ collapsed }: Props) {
+export default function Sidebar({ collapsed, mobileOpen = false, onCloseMobile }: Props) {
   const location = useLocation();
   const { user, logout } = useAdminAuth();
 
@@ -58,27 +59,36 @@ export default function Sidebar({ collapsed }: Props) {
   return (
     <aside
       className={cn(
-        'flex flex-col h-screen bg-sidebar-bg border-r border-sidebar-border shadow-sidebar sticky top-0 transition-all duration-300 flex-shrink-0',
-        collapsed ? 'w-16' : 'w-56'
+        'fixed inset-y-0 left-0 z-50 lg:static lg:z-auto flex flex-col h-screen bg-sidebar-bg border-r border-white/10 transition-transform lg:transition-[width] duration-200 flex-shrink-0',
+        mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0',
+        collapsed ? 'lg:w-16' : 'lg:w-60'
       )}
     >
       {/* Logo */}
-      <div className={cn('flex items-center h-14 border-b border-sidebar-border px-4 flex-shrink-0', collapsed && 'justify-center')}>
+      <div className={cn('flex items-center h-14 border-b border-white/10 px-4 flex-shrink-0', collapsed && 'lg:justify-center lg:px-0')}>
         {collapsed ? (
-          <span className="text-xl font-serif font-bold text-brand-yellow">M</span>
-        ) : (
-          <div className="flex items-center justify-between w-full">
-            <Link to="/" className="flex items-center gap-1 no-underline">
-              <span className="text-lg font-serif font-bold text-white">The Orbis Journal</span>
-              <span className="text-lg font-serif font-bold text-brand-yellow">.</span>
-            </Link>
-            <span className="text-[9px] font-bold font-sans uppercase tracking-widest text-white/30 ml-1">CMS</span>
-          </div>
-        )}
+          <Link to="/" className="hidden lg:flex w-9 h-9 rounded-lg bg-brand-yellow text-brand-navy items-center justify-center font-serif font-bold text-lg no-underline" aria-label="The Orbis Journal">
+            O
+          </Link>
+        ) : null}
+        <div className={cn('flex items-center justify-between w-full min-w-0', collapsed && 'lg:hidden')}>
+          <Link to="/" className="flex items-center gap-0.5 no-underline truncate">
+            <span className="text-[17px] font-serif font-bold text-white truncate">The Orbis Journal</span>
+            <span className="text-[17px] font-serif font-bold text-brand-yellow">.</span>
+          </Link>
+          <span className="hidden lg:inline text-[10px] font-semibold font-sans uppercase tracking-wider text-white/60 ml-2 flex-shrink-0">CMS</span>
+          <button
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close navigation menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3">
+      <nav className="flex-1 overflow-y-auto py-2" aria-label="Admin navigation">
         {NAV_ITEMS.map((group) => {
           const items = group.items.filter((item) => !item.roles || item.roles.includes(user?.role ?? ''));
           if (items.length === 0) return null;
@@ -92,16 +102,17 @@ export default function Sidebar({ collapsed }: Props) {
                   key={href}
                   to={href}
                   title={collapsed ? label : undefined}
+                  aria-current={isActive(href) ? 'page' : undefined}
                   className={cn(
                     'sidebar-link',
                     isActive(href) && 'sidebar-link-active',
-                    collapsed && 'justify-center px-0'
+                    collapsed && 'justify-center mx-2 px-0'
                   )}
                 >
-                  <Icon size={16} className={cn('flex-shrink-0', isActive(href) ? 'text-brand-yellow' : 'text-white/50')} />
+                  <Icon size={16} className={cn('flex-shrink-0', isActive(href) ? 'text-brand-yellow' : 'text-white/65')} />
                   {!collapsed && <span>{label}</span>}
                   {!collapsed && isActive(href) && (
-                    <ChevronRight size={13} className="ml-auto text-brand-yellow" />
+                    <ChevronRight size={13} className="ml-auto text-brand-yellow" aria-hidden="true" />
                   )}
                 </Link>
               ))}
@@ -111,15 +122,16 @@ export default function Sidebar({ collapsed }: Props) {
       </nav>
 
       {/* User footer */}
-      <div className="border-t border-sidebar-border flex-shrink-0">
+      <div className="border-t border-white/10 pt-2 pb-2 flex-shrink-0">
         {/* View site */}
         <a
           href={import.meta.env.VITE_CLIENT_URL || 'http://localhost:3000'}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn('sidebar-link text-white/40 hover:text-white/70', collapsed && 'justify-center')}
+          title={collapsed ? 'View Site' : undefined}
+          className={cn('sidebar-link text-white/70 hover:text-white', collapsed && 'justify-center px-0')}
         >
-          <ExternalLink size={14} className="flex-shrink-0" />
+          <ExternalLink size={15} className="flex-shrink-0" />
           {!collapsed && <span className="text-xs">View Site</span>}
         </a>
 
@@ -127,15 +139,15 @@ export default function Sidebar({ collapsed }: Props) {
         {!collapsed && user && (
           <div className="px-4 py-3 flex items-center gap-2.5">
             {user.avatar ? (
-              <img src={user.avatar} alt={user.name} className="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+              <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover flex-shrink-0 ring-1 ring-white/20" />
             ) : (
-              <div className="w-7 h-7 rounded-full bg-brand-yellow text-brand-navy flex items-center justify-center text-xs font-bold flex-shrink-0">
+              <div className="w-8 h-8 rounded-full bg-brand-yellow text-brand-navy flex items-center justify-center text-xs font-bold flex-shrink-0">
                 {user.name[0]}
               </div>
             )}
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-white truncate">{user.name}</p>
-              <p className="text-[10px] text-white/40 uppercase tracking-wide">{user.role}</p>
+              <p className="text-[11px] text-white/65 uppercase tracking-wide">{user.role}</p>
             </div>
           </div>
         )}
@@ -143,9 +155,10 @@ export default function Sidebar({ collapsed }: Props) {
         {/* Logout */}
         <button
           onClick={logout}
-          className={cn('sidebar-link w-full text-white/40 hover:text-white/70 mb-2', collapsed && 'justify-center')}
+          title={collapsed ? 'Sign Out' : undefined}
+          className={cn('sidebar-link w-[calc(100%-1rem)] text-white/70 hover:text-white', collapsed && 'justify-center px-0')}
         >
-          <LogOut size={14} className="flex-shrink-0" />
+          <LogOut size={15} className="flex-shrink-0" />
           {!collapsed && <span className="text-xs">Sign Out</span>}
         </button>
       </div>

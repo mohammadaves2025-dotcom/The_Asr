@@ -28,8 +28,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 
-/* ── FONT IMPORT A — Orbis Journal (CURRENT — keep uncommented for Theme A) ── */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+/* ── Fonts are now loaded via <link rel="preconnect"> in index.html to avoid render-blocking @import ── */
 
 /* ── FONT IMPORT B — Observer Post style (comment out A above, then uncomment this)
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900;1,14..32,400;1,14..32,700&display=swap');
@@ -48,9 +47,16 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
-  body { @apply font-sans text-ink bg-paper; margin: 0; padding: 0; }
-  h1,h2,h3,h4,h5,h6 { @apply font-serif; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-width: thin;
+    overscroll-behavior-y: none;
+  }
+  body { @apply font-sans text-ink bg-paper; margin: 0; padding: 0; overflow-x: clip; overscroll-behavior-y: none; }
+  h1,h2,h3,h4,h5,h6 { @apply font-serif; text-wrap: balance; }
+  :focus-visible { outline: 2px solid #122837; outline-offset: 2px; }
 }
 
 @layer components {
@@ -127,21 +133,23 @@
   }
 }
 
-/* Theme A — Scrollbar */
+/* Theme A — Scrollbar (scoped to html, not *, to avoid style recalc jank) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
-* { scrollbar-color: #d1d5db transparent; scrollbar-width: thin; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
 /* Theme A — Selection */
 ::selection { background: #FBFC09; color: #122837; }
 
-/* Theme A — Reading progress bar */
+/* Theme A — Reading progress bar (GPU-composited via transform: scaleX) */
 #reading-progress {
-  position: fixed; top: 0; left: 0; z-index: 9999;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
   height: 3px; background: #c8392b;
-  transition: width 0.1s linear; pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
 }
 
 /* ╔═══════════════════════════════════════════════════════════════════════════╗
@@ -456,26 +464,37 @@ END OF THEME B BLOCK */
   animation: fadeUp 0.5s ease forwards;
 }
 
-/* ── Shimmer skeleton ────────────────────────────────────────────────────────
-   Used for loading states (Layout's route Suspense fallback, HomePage/
-   CategoryPage/TagPage/FormatPage skeletons, and the pre-hydration shell in
-   index.html). Uses the site's own surface tokens rather than generic gray,
-   so it reads as an intentional part of the design rather than a placeholder
-   default. Pure CSS — no JS/animation library involved. */
+/* ── Shimmer skeleton (GPU-composited transform, not CPU background-position) ─ */
 @keyframes shimmer {
-  0%   { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 .shimmer {
+  position: relative;
+  overflow: hidden;
   background-color: theme('colors.surface.tertiary');
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
   background-image: linear-gradient(
     90deg,
-    theme('colors.surface.tertiary') 25%,
-    theme('colors.surface.secondary') 37%,
-    theme('colors.surface.tertiary') 63%
+    transparent 0%,
+    theme('colors.surface.secondary') 50%,
+    transparent 100%
   );
-  background-size: 800px 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  animation: shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after,
+  .animate-fade-up,
+  .ticker-animate {
+    animation: none !important;
+  }
 }
 
 /* ── Shared utilities ────────────────────────────────────────────────────── */

@@ -165,7 +165,10 @@ const commentController = {
       const { page = 1, limit = 30, status, search } = req.query;
       const filter = {};
       if (status) filter.status = status;
-      if (search) filter.body = { $regex: search, $options: 'i' };
+      if (search && typeof search === 'string') {
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        filter.body = { $regex: escaped, $options: 'i' };
+      }
       const skip = (page - 1) * limit;
 
       const [comments, total] = await Promise.all([
@@ -238,7 +241,7 @@ const newsletterController = {
       subscriber.confirmTokenExpires = undefined;
       await subscriber.save();
 
-      return sendSuccess(res, { message: 'Subscription confirmed — welcome to The The Orbis Journal Dispatch!' });
+      return sendSuccess(res, { message: 'Subscription confirmed — welcome to The Orbis Journal Dispatch!' });
     } catch (err) { next(err); }
   },
 
@@ -274,8 +277,17 @@ const Submission = require('../models/Submission');
 const submissionController = {
   create: async (req, res, next) => {
     try {
+      // Explicit allowlist — prevents mass assignment of status/reviewNotes/assignedTo
+      const { type, name, email, organization, subject, message, articleRef, attachments } = req.body;
       const submission = await Submission.create({
-        ...req.body,
+        type,
+        name,
+        email,
+        organization,
+        subject,
+        message,
+        articleRef,
+        attachments,
         submitter: req.user?._id,
       });
       return sendSuccess(res, {

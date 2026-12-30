@@ -4,15 +4,21 @@
 
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-width: thin;
+  }
   body { @apply font-sans text-ink bg-surface-secondary; margin: 0; padding: 0; }
   h1,h2,h3,h4,h5,h6 { @apply font-sans; }
   img { @apply max-w-full h-auto; }
+  :focus-visible { outline: 2px solid #122837; outline-offset: 2px; }
 }
 
 @layer components {
   .admin-btn {
-    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold font-sans transition-all duration-200 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold font-sans rounded-lg transition-colors duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .admin-btn-primary {
     @apply admin-btn bg-brand-navy text-brand-yellow hover:bg-brand-navy-dark;
@@ -28,15 +34,15 @@
   }
 
   .admin-card {
-    @apply bg-white border border-gray-200 shadow-card;
+    @apply bg-white border border-gray-200 rounded-xl overflow-hidden;
   }
 
   .admin-input {
-    @apply w-full border border-gray-200 bg-white px-3 py-2.5 text-sm font-sans text-ink placeholder:text-ink-muted outline-none focus:border-brand-navy transition-colors;
+    @apply w-full border border-gray-200 rounded-lg bg-white px-3.5 py-2.5 text-sm font-sans text-ink placeholder:text-ink-muted outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 transition-colors;
   }
 
   .admin-label {
-    @apply block text-xs font-semibold font-sans text-ink-muted uppercase tracking-wider mb-1.5;
+    @apply block text-xs font-semibold font-sans text-ink-secondary uppercase tracking-wider mb-1.5;
   }
 
   .admin-select {
@@ -44,11 +50,11 @@
   }
 
   .status-badge {
-    @apply text-[11px] font-bold font-sans uppercase tracking-wide px-2 py-0.5 inline-flex items-center gap-1;
+    @apply text-[11px] font-semibold font-sans uppercase tracking-wide px-2.5 py-0.5 inline-flex items-center gap-1 rounded-full;
   }
 
   .table-th {
-    @apply px-4 py-3 text-left text-xs font-bold font-sans uppercase tracking-wider text-ink-muted border-b border-gray-200 bg-surface-secondary whitespace-nowrap;
+    @apply px-4 py-3 text-left text-xs font-semibold font-sans uppercase tracking-wider text-ink-muted border-b border-gray-200 bg-surface-secondary whitespace-nowrap;
   }
 
   .table-td {
@@ -56,7 +62,7 @@
   }
 
   .table-row {
-    @apply hover:bg-surface-secondary transition-colors;
+    @apply hover:bg-surface-secondary/70 transition-colors;
   }
 
   .stat-card {
@@ -64,15 +70,15 @@
   }
 
   .sidebar-link {
-    @apply flex items-center gap-3 px-4 py-2.5 text-sm font-sans text-sidebar-text hover:bg-sidebar-hover hover:text-white transition-all duration-150 cursor-pointer;
+    @apply flex items-center gap-3 mx-2 px-3 py-2 text-sm font-sans rounded-lg text-white/75 hover:bg-sidebar-hover hover:text-white transition-colors duration-150 cursor-pointer;
   }
 
   .sidebar-link-active {
-    @apply bg-sidebar-active text-sidebar-text-active border-r-2 border-brand-yellow;
+    @apply bg-white/10 text-brand-yellow font-medium;
   }
 
   .sidebar-section-label {
-    @apply px-4 py-2 text-[10px] font-bold font-sans uppercase tracking-widest text-white/30 mt-2;
+    @apply px-5 pt-4 pb-1.5 text-[11px] font-semibold font-sans uppercase tracking-wider text-white/55;
   }
 }
 

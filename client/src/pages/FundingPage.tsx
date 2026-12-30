@@ -21,7 +21,7 @@ export default function FundingPage() {
     <div className="bg-paper min-h-screen">
       <div className="bg-brand-navy">
         <div className="container-site py-8 md:py-10">
-          <Link to="/" className="text-white/40 hover:text-white text-[10px] font-sans font-bold uppercase tracking-[2px] flex items-center gap-1.5 mb-4 transition-colors">
+          <Link to="/" className="text-white/40 hover:text-white text-[11px] font-sans font-bold uppercase tracking-[2px] flex items-center gap-1.5 mb-4 transition-colors">
             <ArrowLeft size={11} /> Home
           </Link>
           <div className="flex items-center gap-3">

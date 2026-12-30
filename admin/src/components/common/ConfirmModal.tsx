@@ -14,8 +14,13 @@ export default function ConfirmModal({ isOpen, title, message, confirmLabel = 'C
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-fade-in">
-      <div className="bg-white w-full max-w-sm mx-4 p-6 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] animate-fade-in"
+      onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="bg-white rounded-xl border border-gray-200 w-full max-w-sm mx-4 p-6 shadow-2xl">
         <div className="flex items-start gap-3 mb-4">
           <AlertTriangle size={20} className={danger ? 'text-accent-red flex-shrink-0 mt-0.5' : 'text-accent-amber flex-shrink-0 mt-0.5'} />
           <div>

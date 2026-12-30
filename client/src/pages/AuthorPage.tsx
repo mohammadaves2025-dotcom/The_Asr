@@ -173,7 +173,7 @@ export default function AuthorPage() {
         <div className="container-site py-12 md:py-16">
 
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 mb-6 text-[10px] font-sans text-white/40">
+          <nav className="flex items-center gap-1.5 mb-6 text-[11px] font-sans text-white/40">
             <Link to="/" className="hover:text-white transition-colors">
               Home
             </Link>
@@ -199,7 +199,7 @@ export default function AuthorPage() {
 
             <div className="flex-1 min-w-0">
               {/* Role label */}
-              <p className="text-[10px] font-bold uppercase tracking-[3px] text-brand-yellow mb-2 font-sans">
+              <p className="text-[11px] font-bold uppercase tracking-[3px] text-brand-yellow mb-2 font-sans">
                 {isStaff
                   ? 'Staff Writer'
                   : isContributor

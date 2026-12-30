@@ -17,6 +17,11 @@ interface Comment {
 }
 
 // ── Avatar ────────────────────────────────────────────────────────────────────
+const AVATAR_SIZES: Record<number, string> = {
+  8: 'w-8 h-8',
+  9: 'w-9 h-9',
+};
+
 function Avatar({
   name,
   avatar,
@@ -26,7 +31,7 @@ function Avatar({
   avatar?: string;
   size?: number;
 }) {
-  const s = `w-${size} h-${size}`;
+  const s = AVATAR_SIZES[size] ?? 'w-8 h-8';
   if (avatar)
     return (
       <img
@@ -39,7 +44,7 @@ function Avatar({
     <div
       className={`${s} rounded-full bg-brand-navy flex items-center justify-center flex-shrink-0`}
     >
-      <span className="text-brand-yellow font-bold text-[10px]">
+      <span className="text-brand-yellow font-bold text-[11px]">
         {name?.[0] ?? '?'}
       </span>
     </div>
@@ -99,7 +104,7 @@ function CommentItem({
             <span className="text-[13px] font-semibold text-ink font-sans">
               {comment.author?.name}
             </span>
-            <span className="text-[10px] text-ink-muted font-sans">
+            <span className="text-[11px] text-ink-muted font-sans">
               {formatRelative(comment.createdAt)}
             </span>
           </div>
@@ -109,7 +114,7 @@ function CommentItem({
           {depth === 0 && (
             <button
               onClick={() => setReplyOpen(!replyOpen)}
-              className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[1.5px] text-ink-muted hover:text-brand-navy transition-colors mt-2 font-sans"
+              className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[1.5px] text-ink-muted hover:text-brand-navy transition-colors mt-2 font-sans"
             >
               <CornerDownRight size={11} /> Reply
             </button>
@@ -127,7 +132,7 @@ function CommentItem({
                 <button
                   onClick={handleReplySubmit}
                   disabled={!replyText.trim() || replyMutation.isPending}
-                  className="btn-primary py-1.5 px-4 text-[10px] disabled:opacity-60"
+                  className="btn-primary py-1.5 px-4 text-[11px] disabled:opacity-60"
                 >
                   {replyMutation.isPending ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -140,7 +145,7 @@ function CommentItem({
                     setReplyOpen(false);
                     setReplyText('');
                   }}
-                  className="text-[10px] text-ink-muted hover:text-ink font-sans uppercase tracking-[1.5px] font-bold"
+                  className="text-[11px] text-ink-muted hover:text-ink font-sans uppercase tracking-[1.5px] font-bold"
                 >
                   Cancel
                 </button>
@@ -196,10 +201,9 @@ export default function CommentsSection({ articleId }: { articleId: string }) {
         'oauthReturnTo',
         window.location.pathname + window.location.search
       );
-      // Redirect to backend Google OAuth — same flow as GoogleCallbackPage
-      window.location.href = `${
-        import.meta.env.VITE_API_URL ?? ''
-      }/api/v1/auth/google`;
+      // Redirect to backend Google OAuth without double-prefixing /api/v1
+      const apiBase = (import.meta.env.VITE_API_URL ?? '/api/v1').replace(/\/$/, '');
+      window.location.href = `${apiBase}/auth/google`;
       return;
     }
 
@@ -248,11 +252,11 @@ export default function CommentsSection({ articleId }: { articleId: string }) {
             <div className="flex items-center justify-between mt-2 gap-3 flex-wrap">
               {/* Hint for non-logged-in users */}
               {!isAuthenticated ? (
-                <p className="text-[10px] text-ink-muted font-sans">
+                <p className="text-[11px] text-ink-muted font-sans">
                   You'll be asked to sign in with Google before your comment is posted.
                 </p>
               ) : (
-                <p className="text-[10px] text-ink-muted font-sans">
+                <p className="text-[11px] text-ink-muted font-sans">
                   Comments are moderated and may take a moment to appear.
                 </p>
               )}
@@ -303,7 +307,7 @@ export default function CommentsSection({ articleId }: { articleId: string }) {
       )}
 
       {!isLoading && comments.length === 0 && (
-        <div className="text-center py-10 border border-dashed border-gray-200">
+        <div className="text-center py-10 border border-dashed border-gray-200 rounded-xl">
           <MessageSquare size={24} className="text-ink-faint mx-auto mb-2" />
           <p className="text-[13px] text-ink-muted font-sans">
             Be the first to comment on this article.

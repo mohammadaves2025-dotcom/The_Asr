@@ -16,7 +16,7 @@ export default function AdminLoginPage() {
     try {
       await login(form.email, form.password);
     } catch (err: any) {
-      setError(err.message || err.response?.data?.message || 'Invalid credentials');
+      setError(err.response?.data?.message || err.message || 'Invalid credentials');
     } finally {
       setLoading(false);
     }
@@ -31,15 +31,15 @@ export default function AdminLoginPage() {
             <span className="text-3xl font-serif font-bold text-white">The Orbis Journal</span>
             <span className="text-3xl font-serif font-bold text-brand-yellow">.</span>
           </div>
-          <p className="text-xs font-bold font-sans uppercase tracking-widest text-white/30">Content Management System</p>
+          <p className="text-xs font-semibold font-sans uppercase tracking-widest text-white/65">Content Management System</p>
         </div>
 
-        <div className="bg-white p-8">
+        <div className="bg-white rounded-xl border border-white/10 p-8 shadow-2xl">
           <h2 className="text-xl font-semibold font-sans text-ink mb-1">Admin Sign In</h2>
           <p className="text-sm text-ink-muted font-sans mb-6">Editor, Admin and Superadmin access only</p>
 
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-accent-red px-4 py-3 mb-5 text-sm font-sans">
+            <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg text-accent-red px-4 py-3 mb-5 text-sm font-sans">
               <AlertCircle size={15} className="flex-shrink-0" />
               {error}
             </div>
@@ -89,8 +89,8 @@ export default function AdminLoginPage() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-white/20 mt-6 font-sans">
-          &copy; {new Date().getFullYear()} The Orbis Journal 
+        <p className="text-center text-xs text-white/55 mt-6 font-sans">
+          &copy; {new Date().getFullYear()} The Orbis Journal
         </p>
       </div>
     </div>

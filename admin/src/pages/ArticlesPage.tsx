@@ -26,7 +26,7 @@ export default function ArticlesPage() {
   // Only fetch staff list for editor+ — contributors don't need it
   const { data: staffData } = useQuery({
     queryKey: ['admin', 'users', 'all-staff'],
-    queryFn: () => usersAdmin.getAll({ limit: 200 }),
+    queryFn: () => usersAdmin.getAll({ limit: 100 }),
     staleTime: 5 * 60 * 1000,
     enabled: !isContributor,
   });
@@ -59,47 +59,62 @@ export default function ArticlesPage() {
   });
 
   const toggleFlag = async (article: Article, field: 'isBreaking') => {
+    if (article.status !== 'published') {
+      toast.error('Publish this article first to mark it as Breaking.');
+      return;
+    }
     try {
       await articlesAdmin.update(article._id, { [field]: !article[field] });
-      toast.success('Updated');
+      toast.success(!article[field] ? 'Added to Breaking ticker' : 'Removed from Breaking ticker');
       qc.invalidateQueries({ queryKey: ['admin', 'articles'] });
-    } catch {
-      toast.error('Failed to update');
+      qc.invalidateQueries({ queryKey: ['admin', 'stats'] });
+    } catch (err: any) {
+      toast.error(err.response?.data?.message ?? 'Failed to update');
     }
   };
 
   const setHero = async (article: Article) => {
+    if (!article.isFeatured && article.status !== 'published') {
+      toast.error('Only published articles can be set as Hero. Publish it first.');
+      return;
+    }
     try {
       // If already hero, clicking again clears it
       if (article.isFeatured) {
         await articlesAdmin.setHero('none');
-        toast.success('Hero cleared');
+        toast.success('Hero slot cleared');
       } else {
         await articlesAdmin.setHero(article._id);
-        toast.success(`"${article.title.slice(0, 40)}…" set as Hero`);
+        toast.success(`"${article.title.slice(0, 40)}…" is now the Hero story`);
       }
       qc.invalidateQueries({ queryKey: ['admin', 'articles'] });
-    } catch {
-      toast.error('Failed to set hero');
+      qc.invalidateQueries({ queryKey: ['admin', 'stats'] });
+    } catch (err: any) {
+      toast.error(err.response?.data?.message ?? 'Failed to set hero');
     }
   };
 
   const changeStatus = async (article: Article, newStatus: string) => {
     try {
-      await articlesAdmin.update(article._id, { status: newStatus as Article['status'] });
-      toast.success(`Status changed to ${newStatus}`);
+      const res = await articlesAdmin.update(article._id, { status: newStatus as Article['status'] });
+      const msg = res.data?.message || `Status changed to ${newStatus}`;
+      toast.success(msg);
       qc.invalidateQueries({ queryKey: ['admin', 'articles'] });
-    } catch {
-      toast.error('Failed to update status');
+      qc.invalidateQueries({ queryKey: ['admin', 'stats'] });
+    } catch (err: any) {
+      toast.error(err.response?.data?.message ?? 'Failed to update status');
     }
   };
 
+  const activeHero = articles.find((a) => a.isFeatured);
+  const breakingCount = articles.filter((a) => a.isBreaking).length;
+
   return (
-    <div className="p-6 space-y-5 animate-fade-in">
+    <div className="p-4 sm:p-6 space-y-5 animate-fade-in">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-sans text-ink-muted">
+          <p className="text-sm font-sans text-ink-muted">
             {isContributor ? 'Your articles' : `${meta?.total || 0} total articles`}
           </p>
         </div>
@@ -107,6 +122,29 @@ export default function ArticlesPage() {
           <Plus size={14} /> New Article
         </Link>
       </div>
+
+      {/* Live Homepage Placement Legend (editors/admins only) */}
+      {!isContributor && (activeHero || breakingCount > 0) && (
+        <div className="admin-card p-3.5 sm:px-4 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-sans">
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <LayoutTemplate size={14} className="text-amber-500" />
+              <span className="font-semibold">Hero:</span>
+              <span className="text-ink-muted truncate max-w-[240px] sm:max-w-[340px]">
+                {activeHero ? activeHero.title : 'None on this page'}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-ink">
+              <Zap size={14} className="text-accent-red" />
+              <span className="font-semibold">Breaking:</span>
+              <span className="text-ink-muted tabular-nums">{breakingCount} on this page</span>
+            </span>
+          </div>
+          <p className="text-[11px] text-ink-muted font-sans">
+            Only <strong>published</strong> stories can hold Hero or Breaking flags.
+          </p>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="admin-card p-4 flex flex-wrap gap-3">
@@ -154,8 +192,120 @@ export default function ArticlesPage() {
         )}
       </div>
 
-      {/* Table */}
-      <div className="admin-card overflow-hidden">
+      {/* Mobile / Tablet Card List */}
+      <div className="lg:hidden space-y-3">
+        {isLoading ? (
+          Array(5).fill(0).map((_, i) => (
+            <div key={i} className="admin-card p-4 space-y-3 animate-pulse">
+              <div className="h-4 bg-gray-100 rounded w-3/4" />
+              <div className="h-3 bg-gray-100 rounded w-1/2" />
+            </div>
+          ))
+        ) : articles.length === 0 ? (
+          <div className="admin-card p-8 text-center text-sm text-ink-muted font-sans">
+            {isContributor ? "You haven't written any articles yet." : 'No articles found'}
+          </div>
+        ) : articles.map((article) => {
+          const isPublished = article.status === 'published';
+          return (
+            <div key={article._id} className="admin-card p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                {article.featuredImage?.url && (
+                  <img src={article.featuredImage.url} alt="" loading="lazy" decoding="async" className="w-16 h-12 rounded-lg object-cover flex-shrink-0 bg-gray-100" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <Link to={`/articles/${article._id}/edit`} className="font-semibold text-sm text-ink line-clamp-2 hover:text-brand-navy">
+                    {article.title}
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-ink-muted">
+                    {typeof article.category === 'object' && article.category && (
+                      <span
+                        className="font-semibold px-1.5 py-0.5 rounded"
+                        style={{ color: article.category.color, backgroundColor: (article.category.color || '#000') + '18' }}
+                      >
+                        {article.category.name}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 tabular-nums"><Eye size={11} /> {article.views.toLocaleString()}</span>
+                    <span>{formatRelative(article.updatedAt)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
+                <select
+                  value={article.status}
+                  onChange={(e) => changeStatus(article, e.target.value)}
+                  className="text-xs border border-gray-200 rounded-lg py-1.5 px-2.5 outline-none font-sans bg-white"
+                  aria-label="Article status"
+                >
+                  {(isContributor ? CONTRIBUTOR_STATUS_OPTIONS : STATUS_OPTIONS.filter(Boolean)).map((s) => (
+                    <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+                  ))}
+                </select>
+
+                <div className="flex items-center gap-1">
+                  {!isContributor && (
+                    <>
+                      <button
+                        onClick={() => setHero(article)}
+                        disabled={!isPublished && !article.isFeatured}
+                        title={
+                          !isPublished
+                            ? 'Publish this article first to set as Hero'
+                            : article.isFeatured
+                            ? 'Hero story — tap to clear'
+                            : 'Set as Hero'
+                        }
+                        className={cn(
+                          'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-35 disabled:cursor-not-allowed',
+                          article.isFeatured
+                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                            : 'text-ink-muted hover:bg-gray-100'
+                        )}
+                      >
+                        <LayoutTemplate size={13} fill={article.isFeatured ? 'currentColor' : 'none'} />
+                        Hero
+                      </button>
+                      <button
+                        onClick={() => toggleFlag(article, 'isBreaking')}
+                        disabled={!isPublished && !article.isBreaking}
+                        title={!isPublished ? 'Publish this article first to mark as Breaking' : 'Toggle Breaking'}
+                        className={cn(
+                          'inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-35 disabled:cursor-not-allowed',
+                          article.isBreaking
+                            ? 'bg-red-50 text-accent-red border border-red-200'
+                            : 'text-ink-muted hover:bg-gray-100'
+                        )}
+                      >
+                        <Zap size={13} fill={article.isBreaking ? 'currentColor' : 'none'} />
+                      </button>
+                    </>
+                  )}
+                  <Link
+                    to={`/articles/${article._id}/edit`}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-navy hover:bg-gray-100"
+                  >
+                    Edit
+                  </Link>
+                  {!isContributor && (
+                    <button
+                      onClick={() => setDeleteTarget(article)}
+                      className="p-1.5 rounded-lg text-ink-muted hover:text-accent-red hover:bg-red-50"
+                      aria-label="Delete article"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden lg:block admin-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -248,17 +398,42 @@ export default function ArticlesPage() {
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => setHero(article)}
-                          title={article.isFeatured ? 'Currently Hero — click to clear' : 'Set as Hero'}
-                          className={cn('p-1 rounded transition-colors', article.isFeatured ? 'text-amber-500' : 'text-gray-300 hover:text-amber-400')}
+                          disabled={article.status !== 'published' && !article.isFeatured}
+                          title={
+                            article.status !== 'published'
+                              ? 'Publish this article first to set as Hero'
+                              : article.isFeatured
+                              ? 'Currently Hero — click to clear'
+                              : 'Set as Hero'
+                          }
+                          className={cn(
+                            'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed',
+                            article.isFeatured
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                              : 'text-gray-400 hover:text-amber-600 hover:bg-amber-50/60'
+                          )}
                         >
-                          <LayoutTemplate size={13} fill={article.isFeatured ? 'currentColor' : 'none'} />
+                          <LayoutTemplate size={12} fill={article.isFeatured ? 'currentColor' : 'none'} />
+                          {article.isFeatured ? 'Hero' : ''}
                         </button>
                         <button
                           onClick={() => toggleFlag(article, 'isBreaking')}
-                          title="Breaking"
-                          className={cn('p-1 rounded transition-colors', article.isBreaking ? 'text-accent-red' : 'text-gray-300 hover:text-red-400')}
+                          disabled={article.status !== 'published' && !article.isBreaking}
+                          title={
+                            article.status !== 'published'
+                              ? 'Publish this article first to mark as Breaking'
+                              : article.isBreaking
+                              ? 'Remove from Breaking ticker'
+                              : 'Add to Breaking ticker'
+                          }
+                          className={cn(
+                            'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-colors disabled:opacity-30 disabled:cursor-not-allowed',
+                            article.isBreaking
+                              ? 'bg-red-50 text-accent-red border border-red-200'
+                              : 'text-gray-400 hover:text-accent-red hover:bg-red-50/60'
+                          )}
                         >
-                          <Zap size={13} fill={article.isBreaking ? 'currentColor' : 'none'} />
+                          <Zap size={12} fill={article.isBreaking ? 'currentColor' : 'none'} />
                         </button>
                       </div>
                     </td>

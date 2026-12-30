@@ -11,12 +11,10 @@ import type { Article } from '../types';
 
 // ── Section Header ─────────────────────────────────────────────────────────────
 function SectionHead({
-  label,
   title,
   href,
   accent = '#c8392b',
 }: {
-  label?: string;
   title: string;
   href: string;
   accent?: string;
@@ -26,20 +24,10 @@ function SectionHead({
       className="flex items-end justify-between mb-5 pb-3"
       style={{ borderBottom: `2px solid ${accent}` }}
     >
-      <div>
-        { (
-          <p
-            className="text-[12px] font-black uppercase tracking-[3px] mb-1 font-sans"
-            style={{ color: accent }}
-          >
-            {label}
-          </p>
-        )}
-        <h2 className="text-3xl font-serif font-bold text-ink italic">{title}</h2>
-      </div>
+      <h2 className="text-3xl font-serif font-bold text-ink italic tracking-[-0.02em]">{title}</h2>
       <Link
         to={href}
-        className="flex items-center gap-1 text-[12px] font-bold uppercase tracking-[1.5px] text-ink-muted hover:text-brand-navy transition-colors font-sans flex-shrink-0 mb-1"
+        className="flex items-center gap-1 text-xs font-bold uppercase tracking-[1.2px] text-ink-muted hover:text-brand-navy transition-colors font-sans flex-shrink-0 mb-1"
       >
         More <ArrowRight size={12} />
       </Link>
@@ -115,7 +103,8 @@ function TheOrbisOriginal({ articles }: { articles: Article[] }) {
         </Link>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Mobile: horizontal swipe deck · Desktop: 4-col grid */}
+      <div className="flex overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
         {articles.slice(0, 4).map((art, i) => {
           const accent = ACCENTS[i % ACCENTS.length];
           const authorName =
@@ -124,14 +113,10 @@ function TheOrbisOriginal({ articles }: { articles: Article[] }) {
               : resolveAuthorName(art.author?.name);
 
           return (
-            <div key={art._id} className="group relative flex flex-col border border-gray-200 rounded-xl overflow-hidden">
-              <div className={`absolute top-0 left-0 w-8 h-8 ${accent.bg} flex items-center justify-center z-10`}>
-                <span className={`text-[12px] font-black font-sans ${accent.text}`}>{String(i + 1).padStart(2, '0')}</span>
-              </div>
-
+            <div key={art._id} className="w-[78vw] max-w-[290px] flex-shrink-0 snap-start sm:w-auto sm:max-w-none group flex flex-col bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-card-hover transition-shadow duration-200">
               {art.featuredImage?.url ? (
                 <Link to={`/article/${art.slug}`} className="block overflow-hidden bg-gray-100 aspect-[4/3]">
-                  <img src={art.featuredImage.url} alt={art.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 </Link>
               ) : (
                 <div className={`aspect-[4/3] ${accent.bg} opacity-10`} />
@@ -164,7 +149,7 @@ function TheOrbisOriginal({ articles }: { articles: Article[] }) {
                       <img src={art.author.avatar} alt={authorName} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
                     ) : (
                       <div className="w-5 h-5 rounded-full bg-ink/20 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[10px] font-bold text-ink">{authorName[0]}</span>
+                        <span className="text-[11px] font-bold text-ink">{authorName[0]}</span>
                       </div>
                     )}
                     <span className="text-[12px] text-ink-muted font-sans truncate">{authorName}</span>
@@ -284,20 +269,32 @@ export default function HomePage() {
     <div className="bg-paper min-h-screen">
       {breaking.length > 0 && <BreakingTicker items={breaking} />}
 
-      <div className="container-site py-7 md:py-10">
+      <div className="container-site pt-0 sm:pt-7 pb-7 md:py-10">
 
-        {/* Hero */}
+        {/* Hero — Broadsheet editorial lead + Just In rail */}
         {hero && (
-          <section className="mb-16  pb-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6">
-              <div className="lg:col-span-8">
+          <section className="mb-12 pb-10 border-b border-gray-200">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0">
+              <div className="lg:col-span-8 lg:pr-8">
                 <ArticleCard article={hero} variant="hero" />
               </div>
-              <div className="lg:col-span-4 lg:border-t-0 lg:border-l-2 border-ink lg:pl-6 pt-6 lg:pt-0">
-                <p className="text-[15px] font-black uppercase tracking-[3px] text-brand-red mb-4">Just In</p>
-                {latestGrid.slice(0, 5).map((art) => (
-                  <ArticleCard key={art._id} article={art} variant="text-only" />
-                ))}
+              <div className="lg:col-span-4 lg:border-l lg:border-gray-200 lg:pl-7 pt-6 lg:pt-0 border-t lg:border-t-0 border-gray-200 flex flex-col">
+                <div className="flex items-center justify-between pt-3 mb-2 border-t-2 border-brand-red">
+                  <h2 className="text-[12px] font-bold uppercase tracking-[2px] text-brand-red font-sans">
+                    Just In
+                  </h2>
+                  <Link
+                    to="/format/news"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-brand-navy transition-colors font-sans"
+                  >
+                    See all <ArrowRight size={11} />
+                  </Link>
+                </div>
+                <div className="flex-1">
+                  {latestGrid.slice(0, 5).map((art) => (
+                    <ArticleCard key={art._id} article={art} variant="text-only" />
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -311,14 +308,18 @@ export default function HomePage() {
         {/* Main + Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
 
-          <main className="lg:col-span-8 space-y-12">
+          <main className="lg:col-span-8 space-y-14">
 
-            {/* Features */}
+            {/* Features — mobile: horizontal swipe carousel · desktop: grid */}
             {sideStories.length > 0 && (
-              <section className="mb-16">
+              <section>
                 <SectionHead title="Features" href="/search" accent="#c8392b" />
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
-                  {sideStories.map((art) => (<ArticleCard key={art._id} article={art} />))}
+                <div className="flex overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-5">
+                  {sideStories.map((art) => (
+                    <div key={art._id} className="w-[82vw] max-w-[310px] flex-shrink-0 snap-start flex flex-col md:w-auto md:max-w-none md:flex-shrink">
+                      <ArticleCard article={art} />
+                    </div>
+                  ))}
                 </div>
               </section>
             )}
@@ -326,8 +327,8 @@ export default function HomePage() {
 
             {/* Opinion */}
             {opinions.length > 0 && (
-              <section className="mb-16">
-                <SectionHead title="Opinion & Analysis" href="/category/opinion" accent="#0d1e29" />
+              <section>
+                <SectionHead title="Opinion & Analysis" href="/category/opinion" accent="#122837" />
                 <div>
                   {opinions.map((art) => (<OpinionCard key={art._id} article={art} />))}
                 </div>
@@ -363,8 +364,8 @@ export default function HomePage() {
 
             {/* In Their Words */}
             {articles.filter((a) => a.category?.slug === 'in-their-words').length > 0 && (
-              <section className="mb-16">
-                <SectionHead title="In Their Words" href="/in-their-words" accent="#0d1e29" />
+              <section>
+                <SectionHead title="In Their Words" href="/in-their-words" accent="#122837" />
                 <div className="grid md:grid-cols-3 gap-5">
                   {articles.filter((a) => a.category?.slug === 'in-their-words').slice(0, 3).map((art) => (
                     <ArticleCard key={art._id} article={art} />
@@ -375,23 +376,22 @@ export default function HomePage() {
 
             {/* Double Lens */}
             {articles.filter((a) => a.contentType === 'double-lens').length >= 2 && (
-              <section className="my-16">
+              <section>
                 <div className="mb-6 pb-3 border-b-2 border-brand-navy">
-                  <p className="text-[12px] font-black uppercase tracking-[3px] text-brand-navy mb-1 font-sans">Perspective</p>
-                  <h2 className="text-3xl font-serif font-bold text-ink mb-1 italic">Double Lens</h2>
+                  <h2 className="text-3xl font-serif font-bold text-ink mb-1 italic tracking-[-0.02em]">Double Lens</h2>
                   <p className="text-[14px] text-ink-muted font-sans max-w-lg leading-relaxed">
                     We bring together stories that appear similar on the surface but lead to very different outcomes, revealing deeper social and political realities.
                   </p>
                 </div>
-                <div className="grid md:grid-cols-2 gap-0 border border-gray-200 rounded-xl overflow-hidden">
+                <div className="grid md:grid-cols-2 gap-0 bg-white border border-gray-200 rounded-xl overflow-hidden">
                   {articles.filter((a) => a.contentType === 'double-lens').slice(0, 2).map((art, i) => (
                     <div key={art._id} className={`p-5 ${i === 0 ? 'border-b md:border-b-0 md:border-r border-gray-200' : ''}`}>
-                      <span className="text-[11px] font-black uppercase tracking-[2px] px-2 py-0.5 bg-brand-navy text-brand-yellow rounded-full font-sans">
+                      <span className="text-[11px] font-bold uppercase tracking-[1.5px] px-2.5 py-0.5 bg-brand-navy text-brand-yellow rounded-full font-sans">
                         {i === 0 ? 'Lens A' : 'Lens B'}
                       </span>
                       <Link to={`/article/${art.slug}`} className="block mt-3 no-underline">
                         {art.featuredImage?.url && (
-                          <img src={art.featuredImage.url} alt={art.title} className="w-full h-40 object-cover rounded-lg mb-3" />
+                          <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-full h-40 object-cover rounded-lg mb-3" />
                         )}
                         <h3 className="font-serif font-bold text-[17px] text-ink leading-snug hover:text-brand-navy transition-colors line-clamp-3">
                           {art.title}
@@ -406,16 +406,16 @@ export default function HomePage() {
               </section>
             )}
 
-            {/* Through the Lens */}
+            {/* Through the Lens — mobile: portrait story strip · desktop: 3-col grid */}
             {lensArticles.length > 0 && (
-              <section className="my-16">
-                <SectionHead title="Through the Lens" href="/search" accent="#c8392b" />
-                <div className="grid md:grid-cols-3 gap-4">
+              <section>
+                <SectionHead title="Through the Lens" href="/format/photo-essay" accent="#c8392b" />
+                <div className="flex overflow-x-auto scrollbar-hide snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-4">
                   {lensArticles.map((art) => (
-                    <Link key={art._id} to={`/article/${art.slug}`} className="group block no-underline relative overflow-hidden rounded-xl bg-gray-100">
+                    <Link key={art._id} to={`/article/${art.slug}`} className="w-[70vw] max-w-[260px] flex-shrink-0 snap-start md:w-auto md:max-w-none group block no-underline relative overflow-hidden rounded-xl bg-gray-100">
                       <div className="overflow-hidden" style={{ aspectRatio: '1080 / 1350' }}>
                         {art.featuredImage?.url ? (
-                          <img src={art.featuredImage.url} alt={art.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-brand-navy to-brand-navy-dark" />
                         )}
@@ -430,15 +430,20 @@ export default function HomePage() {
               </section>
             )}
 
-            {/* More stories */}
+            {/* More stories — mobile: compact horizontal rows · desktop: 3-col grid */}
             {moreGrid.length > 0 && (
-              <section className="mb-16">
+              <section>
                 <SectionHead title="More Stories" href="/search" accent="#c8392b" />
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+                <div className="md:hidden divide-y divide-gray-200/80 border-b border-gray-200/80">
+                  {moreGrid.map((art) => (
+                    <ArticleCard key={art._id} article={art} variant="horizontal" />
+                  ))}
+                </div>
+                <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-5">
                   {moreGrid.map((art) => (<ArticleCard key={art._id} article={art} />))}
                 </div>
                 <div className="text-center mt-8">
-                  <Link to="/search" className="btn-secondary">
+                  <Link to="/search" className="btn-secondary rounded-lg">
                     Load More Stories <ArrowRight size={13} />
                   </Link>
                 </div>
@@ -467,14 +472,22 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Category strips */}
+            {/* Category strips — mobile: lead card + compact rows · desktop: 3-col grid */}
             {categories.slice(0, 3).map((cat: any) => {
               const catArticles = articles.filter((a) => a.category?.slug === cat.slug).slice(0, 3);
               if (catArticles.length < 2) return null;
               return (
                 <section key={cat._id}>
                   <SectionHead title={cat.name} href={`/category/${cat.slug}`} accent={cat.color ?? '#c8392b'} />
-                  <div className="grid md:grid-cols-3 gap-5">
+                  <div className="md:hidden space-y-1">
+                    <ArticleCard article={catArticles[0]} />
+                    <div className="pt-2">
+                      {catArticles.slice(1).map((art) => (
+                        <ArticleCard key={art._id} article={art} variant="horizontal" />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="hidden md:grid md:grid-cols-3 gap-5">
                     {catArticles.map((art) => (<ArticleCard key={art._id} article={art} />))}
                   </div>
                 </section>

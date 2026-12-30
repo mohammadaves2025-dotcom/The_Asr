@@ -7,13 +7,13 @@
 //  - "Previous / Next" buttons replaced with numbered Pagination component
 //  - Page resets to 1 when the tag param changes
 // ─────────────────────────────────────────────────────────────────────────────
-import { useEffect } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight } from 'lucide-react';
 import ArticleCard from '../components/article/ArticleCard';
 import Pagination from '../components/common/Pagination';
 import { articlesService } from '../services/articles';
+import { useSeoMeta } from '../hooks/useSeoMeta';
 
 const LIMIT = 12;
 
@@ -28,18 +28,18 @@ export default function TagPage() {
 
 function TagPageInner({ tag }: { tag?: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+  const parsedPage = parseInt(searchParams.get('page') ?? '1', 10);
+  const page = Number.isNaN(parsedPage) ? 1 : Math.max(1, parsedPage);
 
   const setPage = (n: number) => {
     setSearchParams(n === 1 ? {} : { page: String(n) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Reset when tag changes
-  useEffect(() => {
-    setSearchParams({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tag]);
+  useSeoMeta({
+    title:       tag ? `#${tag} — The Orbis Journal` : 'Tag — The Orbis Journal',
+    description: tag ? `Stories tagged #${tag} on The Orbis Journal.` : undefined,
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ['tag', tag, page],
@@ -64,18 +64,15 @@ function TagPageInner({ tag }: { tag?: string }) {
 
       {/* Header */}
       <header className="mb-8 pb-5 border-b-2 border-brand-navy">
-        <nav className="flex items-center gap-1.5 mb-3 text-[10px] font-sans text-ink-muted">
+        <nav className="flex items-center gap-1.5 mb-3 text-xs font-sans text-ink-muted" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-ink transition-colors">
             Home
           </Link>
-          <ChevronRight size={10} />
+          <ChevronRight size={12} aria-hidden="true" />
           <span className="text-ink">#{tag}</span>
         </nav>
 
-        <p className="text-[9px] font-black uppercase tracking-[3px] text-ink-muted mb-1 font-sans">
-          Tag
-        </p>
-        <h1 className="text-4xl font-serif font-bold text-ink">#{tag}</h1>
+        <h1 className="text-4xl font-serif font-bold text-ink tracking-[-0.02em]">#{tag}</h1>
 
         {total > 0 && (
           <p className="text-sm text-ink-muted mt-1.5 font-sans">

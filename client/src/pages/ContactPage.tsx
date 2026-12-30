@@ -22,7 +22,7 @@ export default function ContactPage() {
   return (
     <div className="container-site max-w-5xl py-12 md:py-16">
       <div className="mb-10">
-        <p className="text-[10px] font-bold uppercase tracking-[3px] text-ink-muted mb-2">Get in touch</p>
+        <p className="text-[11px] font-bold uppercase tracking-[3px] text-ink-muted mb-2">Get in touch</p>
         <h1 className="text-4xl font-serif font-bold text-ink">Contact Us</h1>
       </div>
 
@@ -41,7 +41,7 @@ export default function ContactPage() {
                 <div key={item.label} className="flex items-start gap-3">
                   <span className="text-ink-muted mt-0.5 flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{item.label}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{item.label}</p>
                     <p className="text-sm text-ink font-sans">{item.val}</p>
                   </div>
                 </div>
@@ -56,7 +56,7 @@ export default function ContactPage() {
             </div>
           </div>
           <div className="bg-brand-navy text-white p-5 rounded-xl">
-            <p className="text-[10px] font-bold uppercase tracking-[3px] text-brand-yellow mb-2">Confidential Tips</p>
+            <p className="text-[11px] font-bold uppercase tracking-[3px] text-brand-yellow mb-2">Confidential Tips</p>
             <p className="text-sm text-white/60 font-sans leading-relaxed">
               All tips are treated with strict confidentiality. For sensitive leaks, use Signal or our SecureDrop. We never reveal sources.
             </p>

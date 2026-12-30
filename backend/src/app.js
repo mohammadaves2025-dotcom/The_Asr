@@ -49,6 +49,9 @@ app.use(xssSanitize);
 const allowedOrigins = [
   process.env.CLIENT_URL  || 'https://the-asr-1m9a.vercel.app',
   process.env.ADMIN_URL   || 'http://localhost:5174',
+  ...(process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:3000', 'http://localhost:5174']
+    : []),
 ].filter(Boolean).map(o => o.replace(/\/$/, '')); // strip trailing slashes
 
 app.use(cors({

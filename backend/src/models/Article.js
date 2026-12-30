@@ -186,8 +186,7 @@ const articleSchema = new mongoose.Schema(
   }
 );
 
-// ── Indexes ───────────────────────────────────────────────────────────────────
-articleSchema.index({ slug: 1 });
+// ── Indexes (slug already has unique: true above) ───────────────────────────
 articleSchema.index({ status: 1, publishedAt: -1 });
 articleSchema.index({ category: 1, status: 1 });
 articleSchema.index({ author: 1, status: 1 });

@@ -16,7 +16,7 @@ export function MostRead({ articles }: { articles: Article[] }) {
           <li key={art._id} className="group border-b border-gray-100 last:border-0 py-4 flex items-start gap-3">
             <Link to={`/article/${art.slug}`} className="flex-shrink-0 block w-24 aspect-video rounded-lg overflow-hidden bg-gray-100">
               {art.featuredImage?.url ? (
-                <img src={art.featuredImage.url} alt={art.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-brand-navy/20 to-brand-navy/5" />
               )}
@@ -41,14 +41,14 @@ export function PopularStories({ articles }: { articles: Article[] }) {
     <div className="border border-gray-200 p-5 rounded-xl">
       <div className="flex items-center justify-between mb-4 pb-3 border-b-2 border-brand-red">
         <h2 className="text-sm font-serif font-bold text-ink">Popular Stories</h2>
-        <span className="text-[9px] font-black uppercase tracking-[2px] text-brand-red font-sans">This Week</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[1px] text-brand-red font-sans">This Week</span>
       </div>
       <ul className="space-y-4">
         {articles.map((art) => (
           <li key={art._id} className="group flex gap-3 items-start">
             <Link to={`/article/${art.slug}`} className="flex-shrink-0 block w-24 aspect-video rounded-lg overflow-hidden bg-gray-100">
               {art.featuredImage?.url ? (
-                <img src={art.featuredImage.url} alt={art.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src={art.featuredImage.url} alt={art.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-brand-navy/20 to-brand-navy/5" />
               )}

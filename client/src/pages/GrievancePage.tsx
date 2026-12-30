@@ -43,7 +43,7 @@ export default function GrievancePage() {
     <div className="bg-paper min-h-screen">
       <div className="bg-brand-navy">
         <div className="container-site py-8 md:py-10">
-          <Link to="/" className="text-white/40 hover:text-white text-[10px] font-sans font-bold uppercase tracking-[2px] flex items-center gap-1.5 mb-4 transition-colors">
+          <Link to="/" className="text-white/40 hover:text-white text-[11px] font-sans font-bold uppercase tracking-[2px] flex items-center gap-1.5 mb-4 transition-colors">
             <ArrowLeft size={11} /> Home
           </Link>
           <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ export default function GrievancePage() {
                   <div className="absolute left-[19px] top-10 bottom-0 w-px bg-gray-200" />
                 )}
                 <div className="flex-shrink-0 w-10 h-10 bg-brand-navy flex items-center justify-center rounded-full z-10">
-                  <span className="text-[10px] font-black text-brand-yellow font-sans">{step}</span>
+                  <span className="text-[11px] font-black text-brand-yellow font-sans">{step}</span>
                 </div>
                 <div className="pb-8 flex-1">
                   <p className="text-[14px] font-bold text-ink font-sans mb-1">{title}</p>

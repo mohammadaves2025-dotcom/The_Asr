@@ -1,5 +1,7 @@
-import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { Outlet, ScrollRestoration, NavLink } from 'react-router-dom';
 import { useEffect, useState, Suspense } from 'react';
+import { Home, Clock, PenLine, Search, User } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import Header from './Header';
 import Footer from './Footer';
 
@@ -62,7 +64,7 @@ function NotificationPrompt() {
   if (!show) return null;
 
   return (
-    <div className="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 bg-white border border-gray-200 rounded-2xl shadow-2xl animate-fade-up p-5">
+    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 bg-white border border-gray-200 rounded-2xl shadow-2xl animate-fade-up p-5">
       <div className="flex items-start gap-3 mb-4">
         <div className="w-10 h-10 rounded-xl bg-brand-navy flex items-center justify-center flex-shrink-0">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -104,9 +106,54 @@ function NotificationPrompt() {
   );
 }
 
+function MobileBottomNav() {
+  const { isAuthenticated } = useAuth();
+  const items = [
+    { to: '/', label: 'Home', icon: Home, end: true },
+    { to: '/format/news', label: 'Latest', icon: Clock },
+    { to: '/category/opinion', label: 'Opinion', icon: PenLine },
+    { to: '/search', label: 'Search', icon: Search },
+    { to: isAuthenticated ? '/profile' : '/login', label: isAuthenticated ? 'Account' : 'Sign In', icon: User },
+  ];
+
+  return (
+    <nav
+      aria-label="Mobile quick navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-brand-navy/95 backdrop-blur-md border-t border-white/10 px-1 pt-1.5 shadow-[0_-4px_20px_rgba(11,30,43,0.18)]"
+      style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))' }}
+    >
+      <div className="grid grid-cols-5">
+        {items.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-sans transition-colors ${
+                isActive
+                  ? 'text-brand-yellow font-bold'
+                  : 'text-white/70 font-medium hover:text-white'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className={`px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-brand-yellow/15' : ''}`}>
+                  <Icon size={18} strokeWidth={isActive ? 2.4 : 1.9} />
+                </span>
+                <span className="leading-none">{label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export default function Layout() {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-white pb-[68px] md:pb-0">
       <Header />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
@@ -114,6 +161,7 @@ export default function Layout() {
         </Suspense>
       </main>
       <Footer />
+      <MobileBottomNav />
       <NotificationPrompt />
       <ScrollRestoration />
     </div>

@@ -8,9 +8,11 @@
 // All three proxy to Google Gemini so the API key never touches the client.
 
 const express = require('express');
+const mongoose = require('mongoose');
 const router  = express.Router();
 const { protect, authorize } = require('../middleware/auth');
 const { aiPublicLimiter } = require('../middleware/rateLimiter');
+const logger = require('../utils/logger');
 
 const GEMINI_MODEL = 'gemini-2.5-flash';
 const GEMINI_FALLBACK_MODEL = 'gemini-2.5-flash-lite';
@@ -84,8 +86,14 @@ router.post(
   async (req, res, next) => {
     try {
       const { messages } = req.body;
-      if (!messages || !Array.isArray(messages) || messages.length === 0) {
-        return res.status(400).json({ success: false, message: 'messages array is required' });
+      if (!messages || !Array.isArray(messages) || messages.length === 0 || messages.length > 20) {
+        return res.status(400).json({ success: false, message: 'messages array (1–20 items) is required' });
+      }
+      const validMessages = messages.every(
+        (m) => m && typeof m.content === 'string' && m.content.trim().length > 0 && m.content.length <= 12000
+      );
+      if (!validMessages) {
+        return res.status(400).json({ success: false, message: 'Each message must contain non-empty string content (max 12,000 chars)' });
       }
       if (!process.env.GEMINI_API_KEY) {
         return res.status(503).json({ success: false, message: 'AI service not configured' });
@@ -110,9 +118,12 @@ router.post(
 router.post('/summary', aiPublicLimiter, async (req, res, next) => {
   try {
     const { title, excerpt, bodyText } = req.body;
-    if (!title || !bodyText) {
+    if (typeof title !== 'string' || typeof bodyText !== 'string' || !title.trim() || !bodyText.trim()) {
       return res.status(400).json({ success: false, message: 'title and bodyText are required' });
     }
+    const safeTitle = title.slice(0, 300);
+    const safeExcerpt = typeof excerpt === 'string' ? excerpt.slice(0, 1000) : '';
+    const safeBody = bodyText.slice(0, 2500);
 
     const prompt = `You are an editorial assistant for The Orbis Journal, an independent human rights news publication.
 
@@ -120,9 +131,9 @@ Summarize the following article in exactly 3 concise bullet points (each under 2
 Each bullet should capture a distinct key fact or development from the article.
 Return ONLY a JSON array of 3 strings. No preamble, no markdown, no commentary.
 
-Article Title: ${title}
-Excerpt: ${excerpt || ''}
-Body: ${bodyText.slice(0, 2500)}`;
+Article Title: ${safeTitle}
+Excerpt: ${safeExcerpt}
+Body: ${safeBody}`;
 
     const text = await callGemini([{ role: 'user', content: prompt }], 400);
 
@@ -156,8 +167,8 @@ router.post('/translate', aiPublicLimiter, async (req, res, next) => {
   try {
     const { title, excerpt, body, language, articleId } = req.body;
 
-    if (!title || !language) {
-      return res.status(400).json({ success: false, message: 'title and language are required' });
+    if (!language) {
+      return res.status(400).json({ success: false, message: 'language is required' });
     }
 
     // Only Hindi and Urdu supported in phase 1
@@ -168,15 +179,29 @@ router.post('/translate', aiPublicLimiter, async (req, res, next) => {
     }
 
     const langCode = LANG_MAP[language]; // 'hi' | 'ur'
+    let sourceTitle = typeof title === 'string' ? title.slice(0, 300) : '';
+    let sourceExcerpt = typeof excerpt === 'string' ? excerpt.slice(0, 1000) : '';
+    let sourceBody = typeof body === 'string' ? body.slice(0, 6000) : '';
+    const canCache = Boolean(articleId);
 
-    // ── DB cache check ──────────────────────────────────────────────────────
+    // ── DB lookup & cache check ─────────────────────────────────────────────
+    // Security: when articleId is supplied, ALWAYS load source text from MongoDB
+    // (published only) instead of trusting client-supplied fields — prevents
+    // unauthenticated cache poisoning of stored article translations.
     if (articleId) {
+      if (!mongoose.isValidObjectId(articleId)) {
+        return res.status(400).json({ success: false, message: 'Invalid articleId' });
+      }
       const Article = require('../models/Article');
-      const cached = await Article.findById(articleId)
-        .select(`aiTranslations.${langCode}`)
+      const dbArticle = await Article.findOne({ _id: articleId, status: 'published' })
+        .select(`title excerpt body aiTranslations.${langCode}`)
         .lean();
 
-      const hit = cached?.aiTranslations?.[langCode];
+      if (!dbArticle) {
+        return res.status(404).json({ success: false, message: 'Published article not found' });
+      }
+
+      const hit = dbArticle.aiTranslations?.[langCode];
       if (hit?.title && hit?.excerpt) {
         return res.json({
           success: true,
@@ -184,10 +209,18 @@ router.post('/translate', aiPublicLimiter, async (req, res, next) => {
           translation: { title: hit.title, excerpt: hit.excerpt, body: hit.body || '' },
         });
       }
+
+      sourceTitle = dbArticle.title || '';
+      sourceExcerpt = dbArticle.excerpt || sourceTitle;
+      sourceBody = (dbArticle.body || '').slice(0, 6000);
+    }
+
+    if (!sourceTitle.trim()) {
+      return res.status(400).json({ success: false, message: 'title is required' });
     }
 
     // ── Build prompt ────────────────────────────────────────────────────────
-    const hasBody = body && body.trim().length > 0;
+    const hasBody = sourceBody && sourceBody.trim().length > 0;
 
     const prompt = `You are a professional translator for an Indian human rights news publication.
 
@@ -199,8 +232,8 @@ For the body field, preserve all HTML tags exactly — translate only the visibl
 Return ONLY a JSON object with exactly these keys: "title", "excerpt"${hasBody ? ', "body"' : ''}.
 No markdown, no explanation, no extra keys.
 
-Title: ${title}
-Excerpt: ${excerpt || title}${hasBody ? `\nBody (HTML): ${body.slice(0, 6000)}` : ''}`;
+Title: ${sourceTitle}
+Excerpt: ${sourceExcerpt || sourceTitle}${hasBody ? `\nBody (HTML): ${sourceBody}` : ''}`;
 
     const text = await callGemini([{ role: 'user', content: prompt }], hasBody ? 4000 : 600);
 
@@ -216,8 +249,8 @@ Excerpt: ${excerpt || title}${hasBody ? `\nBody (HTML): ${body.slice(0, 6000)}` 
       return res.status(502).json({ success: false, message: 'Incomplete translation response' });
     }
 
-    // ── Write to DB cache ───────────────────────────────────────────────────
-    if (articleId) {
+    // ── Write to DB cache (only from trusted DB-sourced content) ────────────
+    if (canCache) {
       try {
         const Article = require('../models/Article');
         await Article.findByIdAndUpdate(articleId, {
@@ -231,8 +264,7 @@ Excerpt: ${excerpt || title}${hasBody ? `\nBody (HTML): ${body.slice(0, 6000)}` 
           },
         });
       } catch (cacheErr) {
-        // Non-fatal — log but still return translation to the user
-        console.error('[ai/translate] DB cache write failed:', cacheErr.message);
+        logger.error(`[ai/translate] DB cache write failed: ${cacheErr.message}`);
       }
     }
 

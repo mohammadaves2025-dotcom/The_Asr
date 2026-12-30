@@ -39,7 +39,7 @@ export default function HeroSection({ hero, featured }: Props) {
                 {hero.isBreaking && (
                   <div className="absolute top-4 right-4 flex items-center gap-2 bg-brand-red text-white px-4 py-2 rounded-full animate-pulse z-10">
                     <Flame size={13} fill="currentColor" />
-                    <span className="text-[10px] font-black font-sans uppercase tracking-widest">Breaking</span>
+                    <span className="text-[11px] font-black font-sans uppercase tracking-widest">Breaking</span>
                   </div>
                 )}
               </div>
@@ -49,23 +49,23 @@ export default function HeroSection({ hero, featured }: Props) {
                 {/* Badges */}
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   {hero.category?.name && (
-                    <span className="text-[10px] font-black uppercase tracking-[2px] px-3 py-1 bg-brand-yellow text-brand-navy rounded-full">
+                    <span className="text-[11px] font-black uppercase tracking-[2px] px-3 py-1 bg-brand-yellow text-brand-navy rounded-full">
                       {hero.category.name}
                     </span>
                   )}
                   <ContentTypeBadge type={hero.contentType} />
                   {hero.isVerified && (
-                    <span className="text-[10px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-navy/10 text-brand-navy rounded-full flex items-center gap-1">
+                    <span className="text-[11px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-navy/10 text-brand-navy rounded-full flex items-center gap-1">
                       <CheckCircle size={11} /> Verified
                     </span>
                   )}
                   {hero.contentType === 'features' && (
-                    <span className="text-[10px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-navy/10 text-brand-navy rounded-full">
+                    <span className="text-[11px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-navy/10 text-brand-navy rounded-full">
                       Features
                     </span>
                   )}
                   {hero.contentType === 'orbis-original' && (
-                    <span className="text-[10px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-red/10 text-brand-red rounded-full">
+                    <span className="text-[11px] font-bold font-sans uppercase tracking-widest px-3 py-1 bg-brand-red/10 text-brand-red rounded-full">
                       Orbis Original
                     </span>
                   )}
@@ -114,7 +114,7 @@ export default function HeroSection({ hero, featured }: Props) {
 
           {/* ── Featured sidebar — with images ── */}
           <div className="lg:border-l-2 border-gray-100 pt-8 lg:pt-0 lg:pl-10 animate-fade-in" style={{ animationDelay: '0.15s' }}>
-            <p className="text-[9px] font-black uppercase tracking-[3px] text-brand-red mb-6 font-sans">
+            <p className="text-[11px] font-black uppercase tracking-[3px] text-brand-red mb-6 font-sans">
               Editor's Picks
             </p>
             <div className="space-y-5">

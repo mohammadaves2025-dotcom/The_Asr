@@ -36,7 +36,7 @@ export default function AboutPage() {
       {/* Hero */}
       <div className="bg-brand-navy py-20 md:py-28">
         <div className="container-site max-w-4xl">
-          <p className="text-[10px] font-bold uppercase tracking-[4px] text-brand-yellow mb-4">About The Orbis Journal</p>
+          <p className="text-[11px] font-bold uppercase tracking-[4px] text-brand-yellow mb-4">About The Orbis Journal</p>
           <h1 className="text-4xl md:text-6xl font-serif font-bold text-white leading-tight mb-6">
             Journalism that centres<br />those at the margins.
           </h1>
@@ -50,7 +50,7 @@ export default function AboutPage() {
       <div className="container-site max-w-4xl py-14 md:py-20">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[3px] text-ink-muted mb-3">Our Mission</p>
+            <p className="text-[11px] font-bold uppercase tracking-[3px] text-ink-muted mb-3">Our Mission</p>
             <h2 className="text-3xl font-serif font-bold text-ink mb-5">We exist to report what others won't.</h2>
             <p className="text-ink-secondary font-sans leading-relaxed mb-4">
               India's mainstream media has largely abandoned marginalised communities. Muslim minorities, Dalits, Adivasis, and religious minorities rarely see their stories told with accuracy, empathy, or urgency.
@@ -84,7 +84,7 @@ export default function AboutPage() {
       {/* Values */}
       <div className="bg-surface-secondary py-14 md:py-20">
         <div className="container-site max-w-4xl">
-          <p className="text-[10px] font-bold uppercase tracking-[3px] text-ink-muted mb-3 text-center">What We Stand For</p>
+          <p className="text-[11px] font-bold uppercase tracking-[3px] text-ink-muted mb-3 text-center">What We Stand For</p>
           <h2 className="text-3xl font-serif font-bold text-ink mb-10 text-center">Our editorial values</h2>
           <div className="grid sm:grid-cols-2 gap-6">
             {VALUES.map(v => (
@@ -102,7 +102,7 @@ export default function AboutPage() {
 
       {/* Team */}
       {/* <div className="container-site max-w-4xl py-14 md:py-20">
-        <p className="text-[10px] font-bold uppercase tracking-[3px] text-ink-muted mb-3">The People Behind The Orbis Journal</p>
+        <p className="text-[11px] font-bold uppercase tracking-[3px] text-ink-muted mb-3">The People Behind The Orbis Journal</p>
         <h2 className="text-3xl font-serif font-bold text-ink mb-10">Our team</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {TEAM.map(member => (
@@ -111,7 +111,7 @@ export default function AboutPage() {
                 <span className="text-brand-yellow text-xl font-serif font-black">{member.name[0]}</span>
               </div>
               <h3 className="font-serif font-bold text-base text-ink">{member.name}</h3>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-brand-navy mb-2">{member.role}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-brand-navy mb-2">{member.role}</p>
               <p className="text-xs text-ink-muted font-sans leading-relaxed">{member.bio}</p>
             </div>
           ))}

@@ -16,7 +16,7 @@ export default function StatCard({ label, value, icon: Icon, change, changeType 
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-semibold font-sans uppercase tracking-wider text-ink-muted">{label}</p>
-          <p className="text-3xl font-sans font-bold text-ink mt-1.5 leading-none">
+          <p className="text-3xl font-sans font-bold text-ink mt-2 leading-none tabular-nums tracking-[-0.02em]">
             {typeof value === 'number' ? value.toLocaleString() : value}
           </p>
           {change && (
@@ -29,7 +29,7 @@ export default function StatCard({ label, value, icon: Icon, change, changeType 
             </p>
           )}
         </div>
-        <div className="p-2.5 rounded" style={{ backgroundColor: color + '15' }}>
+        <div className="p-2.5 rounded-lg" style={{ backgroundColor: color + '14' }}>
           <Icon size={20} style={{ color }} />
         </div>
       </div>

@@ -13,7 +13,9 @@ const RICH_TEXT_OPTIONS = {
     'iframe': ['src', 'width', 'height', 'frameborder', 'allowfullscreen'],
     '*': ['class'],
   },
-  // Allow only safe iframe sources (YouTube / Vimeo)
+  // Allow only safe URL schemes and iframe hosts (YouTube / Vimeo)
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowedSchemesByTag: { iframe: ['https'] },
   allowedIframeHostnames: ['www.youtube.com', 'player.vimeo.com'],
 };
 
